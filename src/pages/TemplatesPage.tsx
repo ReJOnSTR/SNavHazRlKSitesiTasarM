@@ -5,6 +5,7 @@ import {
   Palette,
   Plus,
   Save,
+  Star,
   Trash2,
 } from "lucide-react"
 import { type ReactNode, useEffect, useMemo, useState } from "react"
@@ -157,7 +158,12 @@ export const builtInTemplates: TemplateItem[] = [
       "Ad/No/Sınıf tablosu ve puan kutusu",
       "Öğretmen imza alanı",
     ],
-    design: base,
+    design: {
+      ...base,
+      showPoints: true,
+      showSignature: true,
+      showStudentBox: true,
+    },
   },
   {
     id: "lgs",
@@ -185,9 +191,9 @@ export const builtInTemplates: TemplateItem[] = [
 
   {
     id: "calisma",
-    name: "Konu anlatımlı çalışma kâğıdı",
+    name: "Sade alıştırma kâğıdı",
     category: "Çalışma kâğıdı",
-    description: "Konu özeti, formül ve bilgi kutularıyla etkinlik sayfası.",
+    description: "Konu özeti, formül ve bilgi kutularıyla sade etkinlik sayfası.",
     features: [
       "Sade başlık, bol boşluk",
       "Formül ve bilgi kutularına uygun",
@@ -222,13 +228,15 @@ export const builtInTemplates: TemplateItem[] = [
       pageBorder: "double",
       accent: "#7c2d12",
       logoSize: "large",
+      showPoints: true,
+      showSignature: true,
     },
   },
   {
     id: "kurumsal",
-    name: "Kurumsal sınav",
+    name: "Kurumsal yazılı",
     category: "Yazılı",
-    description: "Koyu renkli başlık bandında logo ve sınav bilgileri.",
+    description: "Koyu renkli başlık bandında logo ve yazılı bilgileri.",
     features: [
       "Şeffaf logo, çerçevesiz",
       "Bant içinde süre ve puan",
@@ -240,6 +248,8 @@ export const builtInTemplates: TemplateItem[] = [
       accent: "#1e3a8a",
       numberStyle: "box",
       dividers: true,
+      showPoints: true,
+      showSignature: true,
     },
   },
   {
@@ -256,16 +266,18 @@ export const builtInTemplates: TemplateItem[] = [
       pageBorder: "thin",
       accent: "#0f172a",
       dividers: true,
+      showPoints: true,
+      showSignature: true,
     },
   },
   {
     id: "etkinlik",
-    name: "Renkli etkinlik kâğıdı",
+    name: "Etkinlik kâğıdı",
     category: "Çalışma kâğıdı",
-    description: "Yuvarlak köşeli, renkli kartlı ve sıcak bir çalışma sayfası.",
+    description: "Yuvarlak köşeli, başlık kartlı ve sıcak bir çalışma sayfası.",
     features: [
       "Yuvarlak yazı tipi",
-      "Renkli başlık kartı",
+      "Başlık kartı ve yönerge alanı",
       "Daire soru numarası",
     ],
     design: {
@@ -275,6 +287,7 @@ export const builtInTemplates: TemplateItem[] = [
       spacing: "relaxed",
       numberStyle: "circle",
       accent: "#c2410c",
+      showPoints: false,
       showSignature: false,
       footerNote: "Harikasın!",
     },
@@ -299,6 +312,7 @@ export const builtInTemplates: TemplateItem[] = [
       numberStyle: "box",
       accent: "#1d4ed8",
       booklet: "A",
+      showPoints: false,
       showSignature: false,
     },
   },
@@ -319,25 +333,30 @@ export const builtInTemplates: TemplateItem[] = [
       spacing: "compact",
       accent: "#0e7490",
       numberStyle: "circle",
+      showPoints: true,
       showSignature: false,
     },
   },
   {
     id: "stem",
-    name: "Fen / STEM teknik",
-    category: "Yazılı",
-    description: "Matematik, fizik ve fen bilimleri için teknik ızgara başlığı.",
+    name: "Fen / STEM konu föyü",
+    category: "Konu anlatımı",
+    description: "Matematik, fizik ve fen bilimleri için teknik başlıklı konu föyü.",
     features: [
       "Sol vurgu şeritli teknik başlık",
       "Formül ve bilgi kutularına uyumlu",
-      "Net soru ayırıcı çizgiler",
+      "Çift sütunlu düzenli yerleşim",
     ],
     design: {
       ...base,
       template: "stem",
+      columns: 2,
       dividers: true,
       accent: "#126b57",
       fontFamily: "firaSans",
+      showPoints: false,
+      showSignature: false,
+      showStudentBox: false,
     },
   },
   {
@@ -355,13 +374,14 @@ export const builtInTemplates: TemplateItem[] = [
       template: "workbook",
       spacing: "relaxed",
       accent: "#7c3aed",
+      showPoints: false,
       showSignature: false,
       footerNote: "Evde tekrar etmeyi unutma.",
     },
   },
   {
     id: "literature",
-    name: "Edebiyat / Sözel",
+    name: "Edebiyat / Sözel yazılı",
     category: "Yazılı",
     description: "Türkçe, edebiyat ve sosyal bilimler için okuma dostu tasarım.",
     features: [
@@ -376,11 +396,13 @@ export const builtInTemplates: TemplateItem[] = [
       spacing: "relaxed",
       accent: "#9a3412",
       dividers: true,
+      showPoints: true,
+      showSignature: true,
     },
   },
   {
     id: "olympiad",
-    name: "Olimpiyat / Seçme",
+    name: "Olimpiyat / Seçme test",
     category: "Test",
     description: "Proje, yarışma ve üst düzey deneme sınavları için prestijli düzen.",
     features: [
@@ -392,19 +414,24 @@ export const builtInTemplates: TemplateItem[] = [
       ...base,
       template: "olympiad",
       columns: 2,
+      fontSize: "small",
+      spacing: "compact",
+      optionLayout: "list",
       pageBorder: "thin",
       accent: "#b45309",
       numberStyle: "box",
       booklet: "A",
+      showPoints: false,
+      showSignature: false,
     },
   },
   {
     id: "lecture",
-    name: "Ders Föyü (Çift Sütun)",
+    name: "Ders anlatım föyü",
     category: "Konu anlatımı",
     description: "Çift sütunlu nokta ayraçlı, yuvarlak kapsül başlıklı konu anlatım ve örnek föyü.",
     features: [
-      "Mor kapsül başlık ve alt sayfa numara şeridi",
+      "Kapsül başlık ve alt sayfa numara şeridi",
       "Nokta çizgili çift sütun ayırıcı",
       "Yuvarlak çerçeveli tanım, not ve örnek kutuları",
     ],
@@ -417,145 +444,49 @@ export const builtInTemplates: TemplateItem[] = [
       numberStyle: "circle",
       booklet: "none",
       dividers: true,
-    },
-  },
-  {
-    id: "lecture-single",
-    name: "Ders Föyü (Tek Sütun)",
-    category: "Konu anlatımı",
-    description: "Geniş tek sütunda konu anlatımı, formül ve çözümlü örnekler.",
-    features: [
-      "Geniş satır alanı",
-      "Kapsül başlık ve alt sayfa şeridi",
-      "Tanım, bilgi ve örnek kutuları",
-    ],
-    design: {
-      ...base,
-      template: "lecture",
-      columns: 1,
-      pageBorder: "none",
-      accent: "#7e74b5",
-      numberStyle: "circle",
-      booklet: "none",
-    },
-  },
-  {
-    id: "stem-konu",
-    name: "Fen / STEM Konu Föyü",
-    category: "Konu anlatımı",
-    description: "Matematik ve fen dersleri için teknik başlıklı konu anlatım sayfası.",
-    features: [
-      "Sol vurgu şeritli teknik başlık",
-      "Formül ve bilgi kutuları",
-      "Çift sütunlu düzenli yerleşim",
-    ],
-    design: {
-      ...base,
-      template: "stem",
-      columns: 2,
-      dividers: true,
-      accent: "#126b57",
-      fontFamily: "firaSans",
       showPoints: false,
       showSignature: false,
-    },
-  },
-  {
-    id: "workbook-konu",
-    name: "Fasikül Konu Özeti",
-    category: "Konu anlatımı",
-    description: "Konu özeti, formüller ve örnek çözümler için çift sütunlu fasikül.",
-    features: [
-      "Konu odaklı fasikül başlığı",
-      "Çift sütunlu özet ve örnekler",
-      "Rahat okuma aralığı",
-    ],
-    design: {
-      ...base,
-      template: "workbook",
-      columns: 2,
-      spacing: "normal",
-      accent: "#7c3aed",
-      showPoints: false,
-      showSignature: false,
-    },
-  },
-  {
-    id: "minimal-konu",
-    name: "Sade Ders Notu",
-    category: "Konu anlatımı",
-    description: "Dikkat dağıtmayan sade başlıkla ders notu ve konu anlatımı.",
-    features: [
-      "Temiz sade başlık",
-      "Tek sütun geniş metin alanı",
-      "Puansız ve imzasız",
-    ],
-    design: {
-      ...base,
-      template: "minimal",
-      columns: 1,
-      spacing: "relaxed",
-      showSchoolHeader: false,
-      showPoints: false,
-      showSignature: false,
-      accent: "#1f2937",
-    },
-  },
-  {
-    id: "classic-test",
-    name: "Okul Test Sınavı (Çift Sütun)",
-    category: "Test",
-    description: "Resmî okul başlığıyla çift sütunlu çoktan seçmeli test düzeni.",
-    features: [
-      "Okul ve öğrenci bilgi tablosu",
-      "Çift sütunlu çoktan seçmeli test",
-      "Kitapçık rozeti",
-    ],
-    design: {
-      ...base,
-      template: "classic",
-      columns: 2,
-      fontSize: "small",
-      spacing: "compact",
-      optionLayout: "list",
-      booklet: "A",
-      showSignature: false,
-    },
-  },
-  {
-    id: "lecture-calisma",
-    name: "Etkinlik & Alıştırma Föyü",
-    category: "Çalışma kâğıdı",
-    description: "Ders föyü stilinde tek sütunlu alıştırma ve boşluk doldurma kâğıdı.",
-    features: [
-      "Yuvarlak çerçeveli yönerge kutuları",
-      "Tek sütun geniş cevap alanı",
-      "Altta sayfa numarası şeridi",
-    ],
-    design: {
-      ...base,
-      template: "lecture",
-      columns: 1,
-      spacing: "relaxed",
-      accent: "#be185d",
-      showPoints: false,
-      showSignature: false,
+      showStudentBox: false,
     },
   },
 ]
 
 export const templateCategories = [
-  "Tümü",
   "Yazılı",
   "Test",
   "Çalışma kâğıdı",
   "Konu anlatımı",
+  "Favoriler",
   "Şablonlarım",
 ] as const
 const fontLabels = Object.fromEntries(
   fontOptions.map((font) => [font.value, font.label]),
 ) as Record<PaperFont, string>
 const STORAGE_KEY = "sinav-atolyesi-sablonlarim"
+const FAVORITES_KEY = "sinav-atolyesi-favori-sablonlar"
+
+export const loadFavoriteTemplateIds = (userId?: string): string[] => {
+  try {
+    const key = userId ? `${FAVORITES_KEY}-${userId}` : FAVORITES_KEY
+    const raw = localStorage.getItem(key)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : []
+  } catch {
+    return []
+  }
+}
+
+export const saveFavoriteTemplateIds = (ids: string[], userId?: string) => {
+  try {
+    const key = userId ? `${FAVORITES_KEY}-${userId}` : FAVORITES_KEY
+    localStorage.setItem(key, JSON.stringify(ids))
+    syncToExactNativeSqlite()
+  } catch {
+    // Ignore storage quota errors
+  }
+}
 
 const loadCustom = (userId?: string): TemplateItem[] => {
   try {
@@ -603,13 +534,27 @@ export default function TemplatesPage({
   renderInspector,
 }: TemplatesPageProps) {
   const [search, setSearch] = useState("")
-  const [category, setCategory] = useState<typeof templateCategories[number]>("Tümü")
+  const [category, setCategory] = useState<typeof templateCategories[number]>("Yazılı")
   const [custom, setCustom] = useState<TemplateItem[]>(() => loadCustom(userId))
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    loadFavoriteTemplateIds(userId),
+  )
   const [draft, setDraft] = useState<Draft | null>(null)
 
   useEffect(() => {
     setCustom(loadCustom(userId))
+    setFavoriteIds(loadFavoriteTemplateIds(userId))
   }, [userId])
+
+  const toggleFavorite = (id: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+      saveFavoriteTemplateIds(next, userId)
+      return next
+    })
+  }
 
   useEffect(() => {
     try {
@@ -628,15 +573,20 @@ export default function TemplatesPage({
 
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("tr")
-    return all.filter(
-      (item) =>
-        (category === "Tümü" || item.category === category) &&
-        (!query ||
-          `${item.name} ${item.description} ${item.features.join(" ")}`
-            .toLocaleLowerCase("tr")
-            .includes(query)),
-    )
-  }, [all, search, category])
+    return all.filter((item) => {
+      const matchesCategory =
+        category === "Favoriler"
+          ? favoriteIds.includes(item.id)
+          : item.category === category
+      if (!matchesCategory) return false
+      return (
+        !query ||
+        `${item.name} ${item.description} ${item.features.join(" ")}`
+          .toLocaleLowerCase("tr")
+          .includes(query)
+      )
+    })
+  }, [all, search, category, favoriteIds])
 
   const isCurrent = (design: TemplateDesign) =>
     JSON.stringify(design) === JSON.stringify(current)
@@ -761,14 +711,23 @@ export default function TemplatesPage({
         {visible.length === 0 ? (
           <div className="page-empty">
             <Palette size={26} />
-            <strong>Henüz kayıtlı şablon yok</strong>
-            <span>Bir şablonu özelleştirip kaydettiğinde burada görünür.</span>
+            <strong>
+              {category === "Favoriler"
+                ? "Henüz favori şablon yok"
+                : "Henüz kayıtlı şablon yok"}
+            </strong>
+            <span>
+              {category === "Favoriler"
+                ? "Beğendiğin şablonlardaki yıldız simgesine tıklayarak favorilere ekleyebilirsin."
+                : "Bir şablonu özelleştirip kaydettiğinde burada görünür."}
+            </span>
           </div>
         ) : (
           <div className="template-gallery">
             {visible.map((item) => {
               const active = isCurrent(item.design)
               const own = item.category === "Şablonlarım"
+              const isFav = favoriteIds.includes(item.id)
               return (
                 <article
                   className={`template-tile ${active ? "active" : ""}`}
@@ -843,6 +802,20 @@ export default function TemplatesPage({
                         onClick={() => onUse(item.design, item.name)}
                       >
                         {active ? "Editörde aç" : "Kullan"}
+                      </button>
+                      <button
+                        className={`button button-secondary tile-icon ${
+                          isFav ? "is-favorite" : ""
+                        }`}
+                        type="button"
+                        aria-label={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
+                        title={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
+                        onClick={() => toggleFavorite(item.id)}
+                      >
+                        <Star
+                          size={15}
+                          fill={isFav ? "currentColor" : "none"}
+                        />
                       </button>
                       <button
                         className="button button-secondary tile-icon"

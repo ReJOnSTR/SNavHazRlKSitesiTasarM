@@ -1,7 +1,9 @@
-import { Check, FilePlus2, Search, X } from "lucide-react"
+import { Check, FilePlus2, Search, Star, X } from "lucide-react"
 import { useEffect, useMemo, useState, type ReactNode } from "react"
 import {
   builtInTemplates,
+  loadFavoriteTemplateIds,
+  saveFavoriteTemplateIds,
   templateCategories,
   type TemplateItem,
 } from "../pages/TemplatesPage"
@@ -28,20 +30,34 @@ export default function NewExamModal({
 }: NewExamModalProps) {
   const [title, setTitle] = useState("")
   const [category, setCategory] =
-    useState<(typeof templateCategories)[number]>("Tümü")
+    useState<(typeof templateCategories)[number]>("Yazılı")
   const [search, setSearch] = useState("")
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
+    loadFavoriteTemplateIds(userId),
+  )
   const [error, setError] = useState("")
 
   useEffect(() => {
     if (open) {
       setTitle("")
-      setCategory("Tümü")
+      setCategory("Yazılı")
       setSearch("")
       setSelectedId(null)
+      setFavoriteIds(loadFavoriteTemplateIds(userId))
       setError("")
     }
-  }, [open])
+  }, [open, userId])
+
+  const toggleFavorite = (id: string) => {
+    setFavoriteIds((prev) => {
+      const next = prev.includes(id)
+        ? prev.filter((item) => item !== id)
+        : [...prev, id]
+      saveFavoriteTemplateIds(next, userId)
+      return next
+    })
+  }
 
   const allTemplates = useMemo<TemplateItem[]>(() => {
     const custom = userId
@@ -53,13 +69,17 @@ export default function NewExamModal({
   const visibleTemplates = useMemo(() => {
     const q = search.trim().toLocaleLowerCase("tr")
     return allTemplates.filter((item) => {
-      if (category !== "Tümü" && item.category !== category) return false
+      const matchesCategory =
+        category === "Favoriler"
+          ? favoriteIds.includes(item.id)
+          : item.category === category
+      if (!matchesCategory) return false
       if (!q) return true
       return `${item.name} ${item.category} ${item.description}`
         .toLocaleLowerCase("tr")
         .includes(q)
     })
-  }, [allTemplates, category, search])
+  }, [allTemplates, category, search, favoriteIds])
 
   if (!open) return null
 
@@ -170,15 +190,19 @@ export default function NewExamModal({
           <div className="new-exam-tpl-grid">
             {visibleTemplates.length === 0 ? (
               <p className="new-exam-tpl-empty">
-                Bu kategoride veya aramada eşleşen şablon bulunamadı.
+                {category === "Favoriler"
+                  ? "Henüz favori şablon eklemediniz. Şablonların üzerindeki yıldız simgesine tıklayarak ekleyebilirsiniz."
+                  : "Bu kategoride veya aramada eşleşen şablon bulunamadı."}
               </p>
             ) : (
               visibleTemplates.map((tpl) => {
                 const isSelected = selectedId === tpl.id
+                const isFav = favoriteIds.includes(tpl.id)
                 return (
-                  <button
+                  <div
                     key={tpl.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     className={`new-exam-tpl-card ${isSelected ? "selected" : ""}`}
                     style={
                       {
@@ -189,11 +213,30 @@ export default function NewExamModal({
                       setSelectedId(tpl.id)
                       if (error) setError("")
                     }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault()
+                        setSelectedId(tpl.id)
+                        if (error) setError("")
+                      }
+                    }}
                   >
                     <div className="new-exam-preview-stage">
                       <div className="new-exam-preview-box">
                         {renderPreview(tpl.design, tpl.category)}
                       </div>
+                      <button
+                        type="button"
+                        className={`new-exam-fav-btn ${isFav ? "active" : ""}`}
+                        aria-label={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
+                        title={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          toggleFavorite(tpl.id)
+                        }}
+                      >
+                        <Star size={13} fill={isFav ? "currentColor" : "none"} />
+                      </button>
                       {isSelected && (
                         <span className="new-exam-tpl-check">
                           <Check size={13} />
@@ -213,7 +256,7 @@ export default function NewExamModal({
                       </div>
                       <strong>{tpl.name}</strong>
                     </div>
-                  </button>
+                  </div>
                 )
               })
             )}

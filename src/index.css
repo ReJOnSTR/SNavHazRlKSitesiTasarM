@@ -14073,3 +14073,38 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+.new-exam-fav-btn {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.14s ease, color 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+}
+
+.new-exam-fav-btn:hover {
+  transform: scale(1.06);
+  color: #d97706;
+  border-color: #f59e0b;
+}
+
+.new-exam-fav-btn.active {
+  color: #d97706;
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
+
+.tile-icon.is-favorite {
+  color: #d97706;
+  border-color: #f59e0b;
+  background: #fffbeb;
+}
