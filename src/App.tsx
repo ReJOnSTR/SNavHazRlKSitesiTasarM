@@ -1476,6 +1476,34 @@ export default function App() {
                       <Printer size={16} />
                       <span>Yazdır</span>
                     </button>
+                    <div className="paper-zoom-pill is-inline" aria-label="Sayfa yakınlaştırma">
+                      <button
+                        type="button"
+                        aria-label="Uzaklaştır"
+                        title="Uzaklaştır (Ctrl/Cmd -)"
+                        disabled={paperZoom <= 0.5}
+                        onClick={() => adjustPaperZoom(-0.1)}
+                      >
+                        <ZoomOut size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="paper-zoom-reset"
+                        title="Varsayılana sıfırla (Ctrl/Cmd 0)"
+                        onClick={resetPaperZoom}
+                      >
+                        %{Math.round(paperZoom * 100)}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Yakınlaştır"
+                        title="Yakınlaştır (Ctrl/Cmd +)"
+                        disabled={paperZoom >= 2}
+                        onClick={() => adjustPaperZoom(0.1)}
+                      >
+                        <ZoomIn size={15} />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1496,35 +1524,6 @@ export default function App() {
                     onDuplicate={duplicateQuestion}
                     onDelete={removeQuestion}
                   />
-                </div>
-
-                <div className="paper-zoom-pill" aria-label="Sayfa yakınlaştırma">
-                  <button
-                    type="button"
-                    aria-label="Uzaklaştır"
-                    title="Uzaklaştır (Ctrl/Cmd -)"
-                    disabled={paperZoom <= 0.5}
-                    onClick={() => adjustPaperZoom(-0.1)}
-                  >
-                    <ZoomOut size={15} />
-                  </button>
-                  <button
-                    type="button"
-                    className="paper-zoom-reset"
-                    title="Varsayılana sıfırla (Ctrl/Cmd 0)"
-                    onClick={resetPaperZoom}
-                  >
-                    %{Math.round(paperZoom * 100)}
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Yakınlaştır"
-                    title="Yakınlaştır (Ctrl/Cmd +)"
-                    disabled={paperZoom >= 2}
-                    onClick={() => adjustPaperZoom(0.1)}
-                  >
-                    <ZoomIn size={15} />
-                  </button>
                 </div>
               </section>
 
