@@ -1242,7 +1242,7 @@ export default function App() {
                         {
                           id: 904,
                           type: "info",
-                          variant: "İpucu",
+                          variant: "Bilgi",
                           title: "Hatırlatma",
                           prompt: "Her adımı açıkça göstererek boşlukları doldurunuz.",
                           points: 0,
