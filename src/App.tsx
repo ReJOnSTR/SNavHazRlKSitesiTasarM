@@ -1856,6 +1856,15 @@ export default function App() {
             </nav>
           </>
         )}
+
+        <div
+          className={`toast ${toast ? "visible" : ""}`}
+          role="status"
+          aria-live="polite"
+        >
+          <CheckCircle2 size={18} />
+          <span>{toast}</span>
+        </div>
       </main>
 
       {pdfStep !== "closed" && (
@@ -2085,15 +2094,6 @@ export default function App() {
           </div>
         </div>
       )}
-
-      <div
-        className={`toast ${toast ? "visible" : ""}`}
-        role="status"
-        aria-live="polite"
-      >
-        <CheckCircle2 size={18} />
-        <span>{toast}</span>
-      </div>
     </div>
   )
 }

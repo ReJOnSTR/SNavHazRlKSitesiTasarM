@@ -13876,3 +13876,22 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Center toast inside workspace (excluding sidebar) */
+.workspace {
+  position: relative;
+}
+
+.workspace > .toast {
+  position: absolute;
+  left: 50%;
+  bottom: 23px;
+  z-index: 120;
+  max-width: calc(100% - 32px);
+}
+
+@media (max-width: 960px) {
+  .workspace > .toast {
+    bottom: 72px;
+  }
+}
