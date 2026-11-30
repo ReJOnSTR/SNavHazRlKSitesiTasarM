@@ -13586,3 +13586,21 @@ body {
 .exam-paper.template-lgs .lgs-band .logo-slot {
   --logo-h: 34px;
 }
+
+/* Crisp miniature A4 rendering in Templates gallery */
+.template-preview {
+  width: 177px !important;
+  height: 250px !important;
+  flex: 0 0 177px !important;
+  overflow: hidden;
+}
+
+.template-preview .paper-viewport {
+  width: 177px;
+  height: 250px;
+  overflow: hidden;
+}
+
+.template-preview .paper-stack {
+  transform-origin: top left;
+}

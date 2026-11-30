@@ -57,7 +57,7 @@ export type StoredCustomTemplate = {
   id: string
   userId?: string
   name: string
-  category: "Yazılı" | "Test" | "Çalışma kâğıdı" | "Şablonlarım"
+  category: "Yazılı" | "Test" | "Çalışma kâğıdı" | "Konu anlatımı" | "Şablonlarım"
   description: string
   badge?: string
   accent?: string

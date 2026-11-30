@@ -112,7 +112,7 @@ export type TemplateDesign = {
 type TemplateItem = {
   id: string
   name: string
-  category: "Yazılı" | "Test" | "Çalışma kâğıdı" | "Şablonlarım"
+  category: "Yazılı" | "Test" | "Çalışma kâğıdı" | "Konu anlatımı" | "Şablonlarım"
   description: string
   features: string[]
   design: TemplateDesign
@@ -400,8 +400,8 @@ const templates: TemplateItem[] = [
   },
   {
     id: "lecture",
-    name: "Ders Föyü",
-    category: "Çalışma kâğıdı",
+    name: "Ders Föyü (Çift Sütun)",
+    category: "Konu anlatımı",
     description: "Çift sütunlu nokta ayraçlı, yuvarlak kapsül başlıklı konu anlatım ve örnek föyü.",
     features: [
       "Mor kapsül başlık ve alt sayfa numara şeridi",
@@ -419,6 +419,129 @@ const templates: TemplateItem[] = [
       dividers: true,
     },
   },
+  {
+    id: "lecture-single",
+    name: "Ders Föyü (Tek Sütun)",
+    category: "Konu anlatımı",
+    description: "Geniş tek sütunda konu anlatımı, formül ve çözümlü örnekler.",
+    features: [
+      "Geniş satır alanı",
+      "Kapsül başlık ve alt sayfa şeridi",
+      "Tanım, bilgi ve örnek kutuları",
+    ],
+    design: {
+      ...base,
+      template: "lecture",
+      columns: 1,
+      pageBorder: "none",
+      accent: "#7e74b5",
+      numberStyle: "circle",
+      booklet: "none",
+    },
+  },
+  {
+    id: "stem-konu",
+    name: "Fen / STEM Konu Föyü",
+    category: "Konu anlatımı",
+    description: "Matematik ve fen dersleri için teknik başlıklı konu anlatım sayfası.",
+    features: [
+      "Sol vurgu şeritli teknik başlık",
+      "Formül ve bilgi kutuları",
+      "Çift sütunlu düzenli yerleşim",
+    ],
+    design: {
+      ...base,
+      template: "stem",
+      columns: 2,
+      dividers: true,
+      accent: "#126b57",
+      fontFamily: "firaSans",
+      showPoints: false,
+      showSignature: false,
+    },
+  },
+  {
+    id: "workbook-konu",
+    name: "Fasikül Konu Özeti",
+    category: "Konu anlatımı",
+    description: "Konu özeti, formüller ve örnek çözümler için çift sütunlu fasikül.",
+    features: [
+      "Konu odaklı fasikül başlığı",
+      "Çift sütunlu özet ve örnekler",
+      "Rahat okuma aralığı",
+    ],
+    design: {
+      ...base,
+      template: "workbook",
+      columns: 2,
+      spacing: "normal",
+      accent: "#7c3aed",
+      showPoints: false,
+      showSignature: false,
+    },
+  },
+  {
+    id: "minimal-konu",
+    name: "Sade Ders Notu",
+    category: "Konu anlatımı",
+    description: "Dikkat dağıtmayan sade başlıkla ders notu ve konu anlatımı.",
+    features: [
+      "Temiz sade başlık",
+      "Tek sütun geniş metin alanı",
+      "Puansız ve imzasız",
+    ],
+    design: {
+      ...base,
+      template: "minimal",
+      columns: 1,
+      spacing: "relaxed",
+      showSchoolHeader: false,
+      showPoints: false,
+      showSignature: false,
+      accent: "#1f2937",
+    },
+  },
+  {
+    id: "classic-test",
+    name: "Okul Test Sınavı (Çift Sütun)",
+    category: "Test",
+    description: "Resmî okul başlığıyla çift sütunlu çoktan seçmeli test düzeni.",
+    features: [
+      "Okul ve öğrenci bilgi tablosu",
+      "Çift sütunlu çoktan seçmeli test",
+      "Kitapçık rozeti",
+    ],
+    design: {
+      ...base,
+      template: "classic",
+      columns: 2,
+      fontSize: "small",
+      spacing: "compact",
+      optionLayout: "list",
+      booklet: "A",
+      showSignature: false,
+    },
+  },
+  {
+    id: "lecture-calisma",
+    name: "Etkinlik & Alıştırma Föyü",
+    category: "Çalışma kâğıdı",
+    description: "Ders föyü stilinde tek sütunlu alıştırma ve boşluk doldurma kâğıdı.",
+    features: [
+      "Yuvarlak çerçeveli yönerge kutuları",
+      "Tek sütun geniş cevap alanı",
+      "Altta sayfa numarası şeridi",
+    ],
+    design: {
+      ...base,
+      template: "lecture",
+      columns: 1,
+      spacing: "relaxed",
+      accent: "#be185d",
+      showPoints: false,
+      showSignature: false,
+    },
+  },
 ]
 
 const categories = [
@@ -426,6 +549,7 @@ const categories = [
   "Yazılı",
   "Test",
   "Çalışma kâğıdı",
+  "Konu anlatımı",
   "Şablonlarım",
 ] as const
 const fontLabels = Object.fromEntries(
@@ -454,7 +578,10 @@ type TemplatesPageProps = {
   onMenu: () => void
   current: TemplateDesign
   onUse: (design: TemplateDesign, name: string) => void
-  renderPreview: (design: TemplateDesign) => ReactNode
+  renderPreview: (
+    design: TemplateDesign,
+    category?: TemplateItem["category"],
+  ) => ReactNode
   renderInspector: (
     design: TemplateDesign,
     onChange: (design: TemplateDesign) => void,
@@ -676,7 +803,7 @@ export default function TemplatesPage({
                     }}
                   >
                     <div className="template-preview">
-                      {renderPreview(item.design)}
+                      {renderPreview(item.design, item.category)}
                     </div>
                     <span className="stage-hint">
                       <Paintbrush size={12} />
