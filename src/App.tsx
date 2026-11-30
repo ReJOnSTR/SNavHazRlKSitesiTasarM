@@ -210,7 +210,8 @@ export default function App() {
     if (!activeExamId) {
       const hasDraftContent =
         questions.length > 0 ||
-        examMeta.title.trim() !== "" ||
+        (examMeta.title.trim() !== "" &&
+          examMeta.title.trim() !== emptyExamMeta.title) ||
         examMeta.subject.trim() !== "" ||
         examMeta.school.trim() !== ""
       if (!hasDraftContent) return
@@ -316,6 +317,7 @@ export default function App() {
       setActiveExamId(null)
       setQuestions([])
       setExamMeta(emptyExamMeta)
+      setDesign(defaultDesign)
     }
     setToast("Sınav silindi")
   }
