@@ -612,13 +612,13 @@ export default function SettingsPage({
               <div className="settings-list-item">
                 <div className="settings-row">
                   <div className="settings-row-left">
-                    <span className="settings-row-icon">
+                    <span className="settings-card-icon">
                       <RefreshCw
                         size={17}
                         className={checkingUpdate ? "spin" : ""}
                       />
                     </span>
-                    <div>
+                    <div className="settings-row-text">
                       <h3>
                         Sınav Atölyesi{" "}
                         <span className="settings-version-pill">
@@ -724,12 +724,14 @@ export default function SettingsPage({
                 )}
 
                 {resolvedUpdate?.status === "up-to-date" && (
-                  <div className="settings-panel settings-update-ok">
-                    <CheckCircle2 size={15} />
-                    <span>
-                      Sınav Atölyesi v{resolvedUpdate.currentVersion} en güncel
-                      sürümdür.
-                    </span>
+                  <div className="settings-panel">
+                    <div className="settings-update-ok">
+                      <CheckCircle2 size={15} />
+                      <span>
+                        Sınav Atölyesi v{resolvedUpdate.currentVersion} en güncel
+                        sürümdür.
+                      </span>
+                    </div>
                   </div>
                 )}
               </div>
