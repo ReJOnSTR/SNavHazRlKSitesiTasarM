@@ -359,8 +359,9 @@ export default function NewExamModal({
               </div>
             </div>
 
-            <div className="new-exam-tpl-grid">
-              {visibleTemplates.length === 0 ? (
+            <div className="new-exam-tpl-scroll">
+              <div className="new-exam-tpl-grid">
+                {visibleTemplates.length === 0 ? (
                 <p className="new-exam-tpl-empty">
                   {search.trim()
                     ? "Arama kriteriyle eşleşen şablon bulunamadı."
@@ -448,6 +449,7 @@ export default function NewExamModal({
                   )
                 })
               )}
+              </div>
             </div>
           </section>
         </div>
