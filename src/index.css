@@ -13340,3 +13340,192 @@ body {
     align-items: stretch;
   }
 }
+
+/* --- Ders Föyü / Konu Anlatımı (lecture) --- */
+.exam-paper.template-lecture {
+  padding-top: 26px;
+}
+
+.lecture-head {
+  margin-bottom: 14px;
+}
+
+.lecture-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.lecture-logo .logo-slot {
+  width: 52px;
+  height: 52px;
+}
+
+.lecture-bars {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.lecture-pill-solid {
+  padding: 5px 16px;
+  border-radius: 999px;
+  background: var(--paper-accent, #7e74b5);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.lecture-pill-outline {
+  padding: 3px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--paper-accent, #7e74b5);
+  background: #ffffff;
+  color: #334155;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: center;
+  min-height: 20px;
+}
+
+.exam-paper.template-lecture.two-columns .paper-col + .paper-col {
+  border-left: 3px dotted color-mix(in srgb, var(--paper-accent, #7e74b5) 55%, #cbd5e1);
+  padding-left: 16px;
+}
+
+.exam-paper.template-lecture.two-columns .paper-questions {
+  column-gap: 16px;
+}
+
+.template-lecture .text-block {
+  position: relative;
+  margin-top: 10px;
+  padding: 16px 12px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.template-lecture .text-block h4 {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 2px 16px;
+  border-radius: 999px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 10.5px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.template-lecture .info-block {
+  position: relative;
+  margin-top: 8px;
+  padding: 12px 12px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
+  border-radius: 18px;
+  background: #ffffff;
+}
+
+.template-lecture .info-block .info-badge {
+  position: absolute;
+  top: -10px;
+  left: 10px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #c05677;
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 5px rgba(192, 86, 119, 0.25);
+}
+
+.template-lecture .example-block {
+  padding: 8px 6px;
+  background: transparent;
+  border: 0;
+}
+
+.template-lecture .example-block .block-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 12px 2px 6px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  border: 1.5px solid #c05677;
+  background: #ffffff;
+  color: #0f172a;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.template-lecture .example-block .block-label::before {
+  content: "?";
+  display: inline-grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #c05677;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.template-lecture .paper-footer {
+  padding: 0;
+  border-top: 0;
+}
+
+.lecture-footer-bar {
+  width: 100%;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--paper-accent, #7e74b5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.lecture-page-diamond {
+  width: 24px;
+  height: 24px;
+  background: #ffffff;
+  border: 2px solid var(--paper-accent, #7e74b5);
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+}
+
+.lecture-page-diamond b {
+  transform: rotate(-45deg);
+  font-size: 10px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.thumb-lecture i:first-child {
+  height: 10px;
+  border-radius: 999px;
+  background: #7e74b5;
+}
+
+.thumb-lecture i:nth-child(2) {
+  height: 6px;
+  border-radius: 999px;
+  border: 1.5px solid #7e74b5;
+  background: #ffffff;
+}

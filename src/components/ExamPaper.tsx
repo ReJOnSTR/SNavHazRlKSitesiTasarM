@@ -655,6 +655,24 @@ export default function ExamPaper({
           </div>
           {design.showStudentBox && studentFields}
         </div>
+      ) : design.template === "lecture" ? (
+        <div className="d-head lecture-head">
+          <div className="lecture-top">
+            {logoCell && <div className="lecture-logo">{logoCell}</div>}
+            <div className="lecture-bars">
+              <div className="lecture-pill-solid">
+                {examMeta.topic || examTitle || examMeta.subject || "KONU ANLATIMI"}
+              </div>
+              <div className="lecture-pill-outline">
+                {[schoolLine, examMeta.subject, hasGrade ? examMeta.grade : "", hasDate ? examMeta.date : ""]
+                  .filter(Boolean)
+                  .join(" · ") || "\u00a0"}
+              </div>
+            </div>
+            {bookletBadge}
+          </div>
+          {design.showStudentBox && studentFields}
+        </div>
       ) : (
         <div className="min-head">
           <div className="min-top">
@@ -1195,14 +1213,24 @@ export default function ExamPaper({
                 : renderColumns(page.cols)}
               {pageIndex === pages.length - 1 && closing}
               <footer className="paper-footer">
-                <span>
-                  {design.template === "lgs" && pageIndex < pages.length - 1
-                    ? "Diğer sayfaya geçiniz."
+                {design.template === "lecture" ? (
+                  <div className="lecture-footer-bar">
+                    <span className="lecture-page-diamond">
+                      <b>{pageIndex + 1}</b>
+                    </span>
+                  </div>
+                ) : (
+                  <>
+                    <span>
+                      {design.template === "lgs" && pageIndex < pages.length - 1
+                        ? "Diğer sayfaya geçiniz."
                     : design.footerNote}
                 </span>
-                <span>
-                  {pageIndex + 1} / {pages.length}
-                </span>
+                    <span>
+                      {pageIndex + 1} / {pages.length}
+                    </span>
+                  </>
+                )}
               </footer>
             </article>
           </div>

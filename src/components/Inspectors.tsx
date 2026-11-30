@@ -128,6 +128,7 @@ const templateOptions: {
   { value: "workbook", label: "Fasikül", description: "Çalışma föyü düzeni" },
   { value: "literature", label: "Edebiyat", description: "Sözel / serif düzen" },
   { value: "olympiad", label: "Olimpiyat", description: "Yarışma & seçme" },
+  { value: "lecture", label: "Ders Föyü", description: "Konu anlatım & örnek föyü" },
 ]
 
 const formulaSnippets = [

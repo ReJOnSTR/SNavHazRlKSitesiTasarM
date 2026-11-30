@@ -63,6 +63,7 @@ export type TemplateDesign = {
     | "workbook"
     | "literature"
     | "olympiad"
+    | "lecture"
   fontSize: "small" | "normal" | "large"
   spacing: "compact" | "normal" | "relaxed"
   columns: 1 | 2
@@ -395,6 +396,27 @@ const templates: TemplateItem[] = [
       accent: "#b45309",
       numberStyle: "box",
       booklet: "A",
+    },
+  },
+  {
+    id: "lecture",
+    name: "Ders Föyü",
+    category: "Çalışma kâğıdı",
+    description: "Çift sütunlu nokta ayraçlı, yuvarlak kapsül başlıklı konu anlatım ve örnek föyü.",
+    features: [
+      "Mor kapsül başlık ve alt sayfa numara şeridi",
+      "Nokta çizgili çift sütun ayırıcı",
+      "Yuvarlak çerçeveli tanım, not ve örnek kutuları",
+    ],
+    design: {
+      ...base,
+      template: "lecture",
+      columns: 2,
+      pageBorder: "none",
+      accent: "#7e74b5",
+      numberStyle: "circle",
+      booklet: "none",
+      dividers: true,
     },
   },
 ]
