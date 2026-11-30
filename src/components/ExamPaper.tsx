@@ -328,7 +328,7 @@ export default function ExamPaper({
             {crest}
             <div>
               {hasSchool && <span className="d-school">{examMeta.school}</span>}
-              <h1>{examMeta.topic || examTitle}</h1>
+              {(examMeta.topic || examTitle) && <h1>{examMeta.topic || examTitle}</h1>}
               {[examMeta.subject, hasGrade ? examMeta.grade : "", hasDate ? examMeta.date : ""]
                 .filter(Boolean)
                 .join(" · ") && (
@@ -560,12 +560,14 @@ export default function ExamPaper({
               </span>
             </div>
           )}
-          <div className="quiz-meta-line">
-            {hasGrade && <span>{examMeta.grade}</span>}
-            {hasDuration && <span>{examMeta.duration} dk</span>}
-            {hasPoints && <b>{totalPoints} puan</b>}
-            {bookletBadge}
-          </div>
+          {(hasGrade || hasDuration || hasPoints || bookletBadge) && (
+            <div className="quiz-meta-line">
+              {hasGrade && <span>{examMeta.grade}</span>}
+              {hasDuration && <span>{examMeta.duration} dk</span>}
+              {hasPoints && <b>{totalPoints} puan</b>}
+              {bookletBadge}
+            </div>
+          )}
           {design.showStudentBox && studentFields}
         </div>
       ) : design.template === "stem" ? (
@@ -595,12 +597,16 @@ export default function ExamPaper({
               {customBadge && (
                 <span className="workbook-tag">{customBadge}</span>
               )}
-              <h1>{examMeta.topic || examTitle}</h1>
-              <p>
-                {[examMeta.subject, hasGrade ? examMeta.grade : "", hasSchool ? examMeta.school : ""]
-                  .filter(Boolean)
-                  .join(" · ")}
-              </p>
+              {(examMeta.topic || examTitle) && <h1>{examMeta.topic || examTitle}</h1>}
+              {[examMeta.subject, hasGrade ? examMeta.grade : "", hasSchool ? examMeta.school : ""]
+                .filter(Boolean)
+                .join(" · ") && (
+                <p>
+                  {[examMeta.subject, hasGrade ? examMeta.grade : "", hasSchool ? examMeta.school : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
+              )}
             </div>
             <div className="workbook-side">
               {bookletBadge}
@@ -661,7 +667,7 @@ export default function ExamPaper({
             {logoCell && <div className="lecture-logo">{logoCell}</div>}
             <div className="lecture-bars">
               <div className="lecture-pill-solid">
-                {examMeta.topic || examTitle || examMeta.subject || "KONU ANLATIMI"}
+                {examMeta.topic || examTitle || examMeta.subject || "\u00a0"}
               </div>
               <div className="lecture-pill-outline">
                 {[schoolLine, examMeta.subject, hasGrade ? examMeta.grade : "", hasDate ? examMeta.date : ""]

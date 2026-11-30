@@ -13537,3 +13537,52 @@ body {
   border: 1.5px solid #7e74b5;
   background: #ffffff;
 }
+
+/* Unified, fixed-footprint logo slot across ALL 14 templates (never shifts text) */
+.exam-paper .logo-slot,
+.exam-paper .logo-slot.has-image {
+  width: var(--logo-h, 52px);
+  height: var(--logo-h, 52px);
+  min-width: var(--logo-h, 52px);
+  max-width: var(--logo-h, 52px);
+  max-height: var(--logo-h, 52px);
+  flex: 0 0 var(--logo-h, 52px);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  transform: none;
+  border-radius: 8px;
+}
+
+.exam-paper .logo-slot.has-image img {
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+/* Keep centered headers symmetrical when logo or booklet badge is present */
+.exam-paper.template-classic .meb-grid.has-side {
+  grid-template-columns: minmax(var(--logo-h, 52px), auto) minmax(0, 1fr) minmax(var(--logo-h, 52px), auto);
+}
+
+.exam-paper.template-academic .academic-center,
+.exam-paper.template-elegant .elegant-brand > div,
+.exam-paper.template-bold .bold-banner > div,
+.exam-paper.template-playful .playful-card > div,
+.exam-paper.template-stem .stem-main,
+.exam-paper.template-literature .literature-titles,
+.exam-paper.template-workbook .workbook-header-left,
+.exam-paper.template-minimal .min-titles {
+  min-width: 0;
+}
+
+.exam-paper.template-tyt .tyt-ribbon-bar .logo-slot,
+.exam-paper.template-quiz .quiz-top-strip .logo-slot,
+.exam-paper.template-olympiad .olympiad-split-bar .logo-slot,
+.exam-paper.template-lgs .lgs-band .logo-slot {
+  --logo-h: 34px;
+}
