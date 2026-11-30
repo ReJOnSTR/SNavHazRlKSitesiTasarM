@@ -29,6 +29,8 @@ import {
   Undo2,
   UploadCloud,
   X,
+  ZoomIn,
+  ZoomOut,
 } from "lucide-react"
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import AuthView from "./components/AuthView"
@@ -331,6 +333,7 @@ export default function App() {
   const jsonInputRef = useRef<HTMLInputElement>(null)
 
   const [previewOpen, setPreviewOpen] = useState(false)
+  const [paperZoom, setPaperZoom] = useState(1)
   const [inspectorOpen, setInspectorOpen] = useState(false)
   const [mobileTab, setMobileTab] = useState<MobileTab>("paper")
   const [toast, setToast] = useState("")
@@ -344,6 +347,42 @@ export default function App() {
   const closeModalRef = useRef<HTMLButtonElement>(null)
 
   const notify = useCallback((message: string) => setToast(message), [])
+
+  const adjustPaperZoom = useCallback((delta: number) => {
+    setPaperZoom((prev) =>
+      Math.max(0.5, Math.min(2, Math.round((prev + delta) * 10) / 10)),
+    )
+  }, [])
+
+  const resetPaperZoom = useCallback(() => setPaperZoom(1), [])
+
+  const handlePaperWheel = useCallback(
+    (event: React.WheelEvent<HTMLDivElement>) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      event.preventDefault()
+      adjustPaperZoom(event.deltaY < 0 ? 0.1 : -0.1)
+    },
+    [adjustPaperZoom],
+  )
+
+  useEffect(() => {
+    if (view !== "editor" && !previewOpen) return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return
+      if (event.key === "=" || event.key === "+") {
+        event.preventDefault()
+        adjustPaperZoom(0.1)
+      } else if (event.key === "-") {
+        event.preventDefault()
+        adjustPaperZoom(-0.1)
+      } else if (event.key === "0") {
+        event.preventDefault()
+        resetPaperZoom()
+      }
+    }
+    window.addEventListener("keydown", onKeyDown)
+    return () => window.removeEventListener("keydown", onKeyDown)
+  }, [adjustPaperZoom, previewOpen, resetPaperZoom, view])
 
   const handleUndo = useCallback(() => {
     if (past.length === 0) return
@@ -1440,7 +1479,7 @@ export default function App() {
                   </div>
                 </div>
 
-                <div className="paper-scroll">
+                <div className="paper-scroll" onWheel={handlePaperWheel}>
                   <ExamPaper
                     examMeta={examMeta}
                     questions={questions}
@@ -1448,6 +1487,7 @@ export default function App() {
                     totalPoints={totalPoints}
                     showAnswerKey={showAnswerKey}
                     showOpticalForm={showOpticalForm}
+                    zoomScale={paperZoom}
                     onSelectQuestion={openQuestion}
                     design={design}
                     onSelectExam={selectExam}
@@ -1456,6 +1496,35 @@ export default function App() {
                     onDuplicate={duplicateQuestion}
                     onDelete={removeQuestion}
                   />
+                </div>
+
+                <div className="paper-zoom-pill" aria-label="Sayfa yakınlaştırma">
+                  <button
+                    type="button"
+                    aria-label="Uzaklaştır"
+                    title="Uzaklaştır (Ctrl/Cmd -)"
+                    disabled={paperZoom <= 0.5}
+                    onClick={() => adjustPaperZoom(-0.1)}
+                  >
+                    <ZoomOut size={15} />
+                  </button>
+                  <button
+                    type="button"
+                    className="paper-zoom-reset"
+                    title="Varsayılana sıfırla (Ctrl/Cmd 0)"
+                    onClick={resetPaperZoom}
+                  >
+                    %{Math.round(paperZoom * 100)}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Yakınlaştır"
+                    title="Yakınlaştır (Ctrl/Cmd +)"
+                    disabled={paperZoom >= 2}
+                    onClick={() => adjustPaperZoom(0.1)}
+                  >
+                    <ZoomIn size={15} />
+                  </button>
                 </div>
               </section>
 
@@ -1650,7 +1719,32 @@ export default function App() {
               <span className="preview-kicker">Baskı önizleme</span>
               <strong>{examMeta.title}</strong>
             </div>
-            <div>
+            <div className="preview-header-actions">
+              <div className="paper-zoom-pill is-inline" aria-label="Önizleme yakınlaştırma">
+                <button
+                  type="button"
+                  aria-label="Uzaklaştır"
+                  disabled={paperZoom <= 0.5}
+                  onClick={() => adjustPaperZoom(-0.1)}
+                >
+                  <ZoomOut size={15} />
+                </button>
+                <button
+                  type="button"
+                  className="paper-zoom-reset"
+                  onClick={resetPaperZoom}
+                >
+                  %{Math.round(paperZoom * 100)}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Yakınlaştır"
+                  disabled={paperZoom >= 2}
+                  onClick={() => adjustPaperZoom(0.1)}
+                >
+                  <ZoomIn size={15} />
+                </button>
+              </div>
               <button
                 className="button button-primary"
                 type="button"
@@ -1684,7 +1778,7 @@ export default function App() {
               </button>
             </div>
           </div>
-          <div className="preview-scroll">
+          <div className="preview-scroll" onWheel={handlePaperWheel}>
             <ExamPaper
               examMeta={examMeta}
               questions={questions}
@@ -1692,6 +1786,7 @@ export default function App() {
               totalPoints={totalPoints}
               showAnswerKey={showAnswerKey}
               showOpticalForm={showOpticalForm}
+              zoomScale={paperZoom}
               preview
               design={design}
               onSelectQuestion={() => undefined}

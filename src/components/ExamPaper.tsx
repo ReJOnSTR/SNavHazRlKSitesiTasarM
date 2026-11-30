@@ -111,6 +111,7 @@ export type ExamPaperProps = {
   onDuplicate: (id: number) => void
   onDelete: (id: number) => void
   maxPages?: number
+  zoomScale?: number
 }
 
 export default function ExamPaper({
@@ -129,6 +130,7 @@ export default function ExamPaper({
   onDuplicate,
   onDelete,
   maxPages,
+  zoomScale = 1,
 }: ExamPaperProps) {
   const [draggedId, setDraggedId] = useState<number | null>(null)
   const [dragOverId, setDragOverId] = useState<number | null>(null)
@@ -955,7 +957,7 @@ export default function ExamPaper({
   const [pages, setPages] = useState<PaperPage[]>([
     { cols: [questions.map((_, index) => index)] },
   ])
-  const [zoom, setZoom] = useState(1)
+  const [fitZoom, setFitZoom] = useState(1)
   const [fontsReady, setFontsReady] = useState(0)
   const [imagesLoaded, setImagesLoaded] = useState(0)
 
@@ -1053,11 +1055,13 @@ export default function ExamPaper({
     const viewport = viewportRef.current
     if (!viewport) return
     const observer = new ResizeObserver(([entry]) => {
-      setZoom(Math.min(1, entry.contentRect.width / PAGE_WIDTH))
+      setFitZoom(Math.min(1, entry.contentRect.width / PAGE_WIDTH))
     })
     observer.observe(viewport)
     return () => observer.disconnect()
   }, [])
+
+  const effectiveZoom = Math.max(0.35, Math.min(2.2, fitZoom * zoomScale))
 
   const renderColumns = (cols: number[][]) => (
     <div className="paper-questions">
@@ -1080,8 +1084,11 @@ export default function ExamPaper({
   )
 
   return (
-    <div className="paper-viewport" ref={viewportRef}>
-      <div className="paper-stack" style={{ zoom }}>
+    <div
+      className={`paper-viewport${zoomScale > 1 ? " is-zoomed" : ""}`}
+      ref={viewportRef}
+    >
+      <div className="paper-stack" style={{ zoom: effectiveZoom }}>
         {pages.slice(0, maxPages).map((page, pageIndex) => (
           <div className="paper-page-wrap" key={pageIndex}>
             <div className="page-label">
