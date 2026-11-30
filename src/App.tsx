@@ -1118,7 +1118,7 @@ export default function App() {
               type: "text",
               title: "Tanım",
               prompt:
-                "n ∈ N ve a_{0}, a_{1}, …, a_{n} ∈ R olmak üzere P(x) = a_{n}x^{n} + … + a_{1}x + a_{0} ifadesine gerçek katsayılı polinom denir.",
+                "n ∈ N ve a_{0}, …, a_{n} ∈ R için P(x) = a_{n}x^{n} + … + a_{0} ifadesine gerçek katsayılı polinom denir.",
               points: 0,
               difficulty: "Kolay",
               correctAnswer: "",
@@ -1129,7 +1129,7 @@ export default function App() {
               variant: "Bilgi",
               title: "Önemli Not",
               prompt:
-                "Bir ifadenin polinom olabilmesi için tüm x değişkenlerinin üsleri doğal sayı (0, 1, 2, …) olmalıdır.",
+                "Bir ifadenin polinom olması için tüm x üsleri doğal sayı (0, 1, 2, …) olmalıdır.",
               points: 0,
               difficulty: "Kolay",
               correctAnswer: "",
@@ -1139,7 +1139,7 @@ export default function App() {
               type: "example",
               title: "Örnek 1",
               prompt:
-                "P(x) = 4x^{n-3} + 2x^{7-n} - 5x + 1 ifadesi bir polinom ise n kaç farklı değer alır?",
+                "P(x) = 4x^{n-3} + 2x^{7-n} - 5x + 1 polinom ise n kaç farklı değer alır?",
               points: 0,
               difficulty: "Orta",
               correctAnswer: "n - 3 ≥ 0 ve 7 - n ≥ 0 olduğundan n ∈ {3, 4, 5, 6, 7} (5 değer).",
@@ -1169,7 +1169,7 @@ export default function App() {
               variant: "Dikkat",
               title: "Sık Yapılan Hata",
               prompt:
-                "P(2x - 1) polinomunun sabit terimi sorulduğunda yine x = 0 yazılır; yani P(-1) bulunur.",
+                "P(2x - 1) sabit terimi sorulduğunda x = 0 yazılır; yani P(-1) bulunur.",
               points: 0,
               difficulty: "Orta",
               correctAnswer: "",
@@ -1184,6 +1184,17 @@ export default function App() {
               difficulty: "Orta",
               correctAnswer: "x = 1 için P(1) = (1 - 2 + 3)^{3} = 2^{3} = 8.",
             },
+            {
+              id: 909,
+              type: "classic",
+              prompt:
+                "Sıra Sende: P(x) = 3x^{2} - 5x + 4 polinomunun sabit terimi ile katsayılar toplamını bulunuz.",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "P(0) = 4, P(1) = 2",
+              solutionSpace: "lines",
+              solutionHeight: 28,
+            },
           ]
         : resolvedCategory === "Çalışma kâğıdı"
           ? [
@@ -1191,9 +1202,9 @@ export default function App() {
                 id: 911,
                 type: "info",
                 variant: "Hatırlatma",
-                title: "Yönerge",
+                title: "Kısa Hatırlatma",
                 prompt:
-                  "Aşağıdaki özdeşlikleri kullanarak alıştırmaları adım adım çözünüz.",
+                  "Özdeşlikleri kullanarak alıştırmaları adım adım çözünüz.",
                 points: 0,
                 difficulty: "Kolay",
                 correctAnswer: "",
@@ -1201,8 +1212,8 @@ export default function App() {
               {
                 id: 912,
                 type: "formula",
-                title: "İki Kare Farkı ve Tam Kare",
-                formula: "a^{2} - b^{2} = (a - b)(a + b)   |   (a ± b)^{2} = a^{2} ± 2ab + b^{2}",
+                title: "Temel Özdeşlikler",
+                formula: "a^{2} - b^{2} = (a - b)(a + b)  |  (a ± b)^{2} = a^{2} ± 2ab + b^{2}",
                 prompt: "",
                 points: 0,
                 difficulty: "Kolay",
@@ -1212,15 +1223,24 @@ export default function App() {
                 id: 913,
                 type: "fillBlank",
                 prompt:
-                  "x^{2} - 25 = (x - 5) · (____) özdeşliğinde boş bırakılan ifadeyi yazınız.",
+                  "x^{2} - 25 = (x - 5) · (____) özdeşliğini tamamlayınız.",
                 points: 0,
                 difficulty: "Kolay",
                 correctAnswer: "x + 5",
-                solutionSpace: "lines",
-                solutionHeight: 36,
+                solutionSpace: "none",
               },
               {
                 id: 914,
+                type: "fillBlank",
+                prompt:
+                  "(x + 4)^{2} = x^{2} + ____ + 16 boşluğunu doldurunuz.",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "8x",
+                solutionSpace: "none",
+              },
+              {
+                id: 915,
                 type: "classic",
                 prompt:
                   "a + b = 9 ve a · b = 14 olduğuna göre a^{2} + b^{2} toplamını bulunuz.",
@@ -1228,25 +1248,36 @@ export default function App() {
                 difficulty: "Orta",
                 correctAnswer: "53",
                 solutionSpace: "lines",
-                solutionHeight: 54,
+                solutionHeight: 34,
               },
               {
-                id: 915,
+                id: 916,
                 type: "trueFalse",
-                prompt: "(2x - 3)^{2} = 4x^{2} - 12x + 9 özdeşliği her x gerçek sayısı için doğrudur.",
+                prompt: "(2x - 3)^{2} = 4x^{2} - 12x + 9 özdeşliği her x ∈ R için doğrudur.",
                 points: 0,
                 difficulty: "Kolay",
                 correctAnswer: "Doğru",
               },
               {
-                id: 916,
+                id: 917,
+                type: "classic",
+                prompt:
+                  "3x^{2} - 12x ifadesini ortak çarpan parantezine alarak sadeleştiriniz.",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "3x(x - 4)",
+                solutionSpace: "lines",
+                solutionHeight: 32,
+              },
+              {
+                id: 918,
                 type: "classic",
                 prompt: "x^{2} - 7x + 12 ifadesini çarpanlarına ayırarak köklerini yazınız.",
                 points: 0,
                 difficulty: "Orta",
                 correctAnswer: "(x - 3)(x - 4)",
                 solutionSpace: "box",
-                solutionHeight: 56,
+                solutionHeight: 38,
               },
             ]
           : resolvedCategory === "Test"
@@ -1305,60 +1336,109 @@ export default function App() {
                   difficulty: "Kolay",
                   correctAnswer: "B",
                 },
+                {
+                  id: 927,
+                  type: "multiple",
+                  prompt: "f(x) = 2x - 3 fonksiyonu için f(5) + f(2) değeri kaçtır?",
+                  options: ["6", "7", "8", "9", "10"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "C",
+                },
+                {
+                  id: 928,
+                  type: "multiple",
+                  prompt: "Bir sayının 3 katının 4 eksiği 20 ise bu sayının yarısı kaçtır?",
+                  options: ["2", "4", "6", "8", "10"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "B",
+                },
               ]
             : [
                 {
                   id: 931,
                   type: "classic",
                   prompt:
-                    "P(x) = 3x^{2} - 2x + 4 ve Q(x) = x^{2} + 5x - 1 polinomları için P(x) + 2Q(x) polinomunu bulunuz.",
-                  points: 25,
+                    "P(x) = 3x^{2} - 2x + 4 ve Q(x) = x^{2} + 5x - 1 için P(x) + 2Q(x) polinomunu bulunuz.",
+                  points: 15,
                   difficulty: "Kolay",
                   correctAnswer: "5x^{2} + 8x + 2",
                   solutionSpace: "lines",
-                  solutionHeight: 62,
+                  solutionHeight: 34,
                 },
                 {
                   id: 932,
                   type: "classic",
                   prompt:
-                    "2x^{2} - 7x + 3 = 0 ikinci dereceden denkleminin çözüm kümesini bulunuz.",
-                  points: 25,
+                    "2x^{2} - 7x + 3 = 0 denkleminin çözüm kümesini çarpanlara ayırarak bulunuz.",
+                  points: 15,
                   difficulty: "Orta",
                   correctAnswer: "ÇK = {1/2, 3}",
                   solutionSpace: "lines",
-                  solutionHeight: 62,
+                  solutionHeight: 34,
                 },
                 {
                   id: 933,
                   type: "fillBlank",
                   prompt:
                     "P(x) = (a - 2)x^{3} + (4 - b)x + 7 sabit polinom ise a = ____ ve b = ____ olur.",
-                  points: 20,
+                  points: 10,
                   difficulty: "Orta",
                   correctAnswer: "a = 2, b = 4",
-                  solutionSpace: "lines",
-                  solutionHeight: 40,
+                  solutionSpace: "none",
                 },
                 {
                   id: 934,
+                  type: "classic",
+                  prompt:
+                    "P(x) = x^{3} - 2x^{2} + 5x - 1 polinomunun (x - 2) ile bölümünden kalanı hesaplayınız.",
+                  points: 15,
+                  difficulty: "Kolay",
+                  correctAnswer: "P(2) = 9",
+                  solutionSpace: "lines",
+                  solutionHeight: 34,
+                },
+                {
+                  id: 935,
                   type: "trueFalse",
                   prompt:
                     "f(x) = x^{2} - 4x + 5 parabolünün tepe noktasının apsisi r = 2'dir.",
-                  points: 15,
+                  points: 10,
                   difficulty: "Kolay",
                   correctAnswer: "Doğru",
                 },
                 {
-                  id: 935,
+                  id: 936,
                   type: "classic",
                   prompt:
-                    "P(x) polinomunun (x - 2) ile bölümünden kalan 7 ise P(2) değerini gerekçesiyle yazınız.",
+                    "x^{2} - 6x + m - 1 = 0 denkleminin çakışık iki kökü olduğuna göre m değerini bulunuz.",
                   points: 15,
-                  difficulty: "Kolay",
-                  correctAnswer: "P(2) = 7",
+                  difficulty: "Orta",
+                  correctAnswer: "m = 10",
                   solutionSpace: "lines",
-                  solutionHeight: 50,
+                  solutionHeight: 34,
+                },
+                {
+                  id: 937,
+                  type: "fillBlank",
+                  prompt:
+                    "ax^{2} + bx + c = 0 denkleminde Δ > 0 ise denklemin ____ farklı gerçek kökü vardır.",
+                  points: 10,
+                  difficulty: "Kolay",
+                  correctAnswer: "iki",
+                  solutionSpace: "none",
+                },
+                {
+                  id: 938,
+                  type: "classic",
+                  prompt:
+                    "Uzun kenarı kısa kenarından 3 cm fazla ve alanı 40 cm^{2} olan dikdörtgenin çevresini bulunuz.",
+                  points: 10,
+                  difficulty: "Orta",
+                  correctAnswer: "26 cm",
+                  solutionSpace: "lines",
+                  solutionHeight: 32,
                 },
               ]
 

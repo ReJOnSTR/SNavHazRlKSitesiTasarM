@@ -171,8 +171,6 @@ type TemplateStyleDef = {
   dividers?: boolean
   logoSize?: TemplateDesign["logoSize"]
   showSchoolHeader?: boolean
-  yaziliSpacing?: TemplateDesign["spacing"]
-  lectureColumns?: 1 | 2
 }
 
 const templateStyleDefs: TemplateStyleDef[] = [
@@ -208,7 +206,6 @@ const templateStyleDefs: TemplateStyleDef[] = [
     fontFamily: "serif",
     pageBorder: "double",
     logoSize: "large",
-    lectureColumns: 1,
   },
   {
     key: "literature",
@@ -217,8 +214,6 @@ const templateStyleDefs: TemplateStyleDef[] = [
     accent: "#9a3412",
     fontFamily: "serif",
     dividers: true,
-    yaziliSpacing: "relaxed",
-    lectureColumns: 1,
   },
   {
     key: "lgs",
@@ -276,7 +271,6 @@ const templateStyleDefs: TemplateStyleDef[] = [
     feature: "Dikkat dağıtmayan sade ve temiz başlık",
     accent: "#126b57",
     showSchoolHeader: false,
-    lectureColumns: 1,
   },
   {
     key: "lecture",
@@ -310,18 +304,18 @@ const buildVariantForCategory = (
       id: `${s.key}-yazili`,
       name: `${s.label} Yazılı`,
       category: "Yazılı",
-      description: `${s.label} tasarımında dönem yazılısı düzeni.`,
+      description: `${s.label} tasarımında çift sütunlu dönem yazılısı düzeni.`,
       features: [
         s.feature,
-        "Öğrenci bilgisi ve puan kutusu",
-        "Öğretmen imza alanı",
+        "Çift sütunlu düzenli yazılı yerleşimi",
+        "Puan kutusu ve öğretmen imza alanı",
       ],
       design: {
         ...styleBase,
-        columns: 1,
-        fontSize: "normal",
-        spacing: s.yaziliSpacing ?? "normal",
-        optionLayout: "grid",
+        columns: 2,
+        fontSize: "small",
+        spacing: "compact",
+        optionLayout: "list",
         showPoints: true,
         showSignature: true,
         showStudentBox: true,
@@ -360,18 +354,18 @@ const buildVariantForCategory = (
       id: `${s.key}-calisma`,
       name: `${s.label} Çalışma Kâğıdı`,
       category: "Çalışma kâğıdı",
-      description: `${s.label} tasarımında ödev ve etkinlik çalışma kâğıdı.`,
+      description: `${s.label} tasarımında çift sütunlu alıştırma ve çalışma kâğıdı.`,
       features: [
         s.feature,
-        "Geniş satır aralığı ve çözüm boşluğu",
-        "Puansız alıştırma düzeni",
+        "Çift sütunlu dengeli çalışma alanı",
+        "Bilgi, formül ve alıştırma düzeni",
       ],
       design: {
         ...styleBase,
-        columns: 1,
-        fontSize: "normal",
-        spacing: "relaxed",
-        optionLayout: "grid",
+        columns: 2,
+        fontSize: "small",
+        spacing: "compact",
+        optionLayout: "list",
         showPoints: false,
         showSignature: false,
         showStudentBox: true,
@@ -380,28 +374,27 @@ const buildVariantForCategory = (
       },
     }
   }
-  const cols = s.lectureColumns ?? 2
   return {
     id: `${s.key}-konu`,
     name: `${s.label} Konu Anlatımı`,
     category: "Konu anlatımı",
-    description: `${s.label} tasarımında tanım, bilgi ve örnekli konu anlatım föyü.`,
+    description: `${s.label} tasarımında çift sütunlu konu anlatım föyü.`,
     features: [
       s.feature,
-      "Tanım, bilgi ve çözümlü örnek blokları",
+      "Çift sütunlu tanım, not ve örnek blokları",
       "Öğrenci kutusuz temiz konu anlatımı",
     ],
     design: {
       ...styleBase,
-      columns: cols,
-      fontSize: cols === 2 ? "small" : "normal",
-      spacing: cols === 2 ? "normal" : "relaxed",
+      columns: 2,
+      fontSize: "small",
+      spacing: "compact",
       optionLayout: "grid",
       showPoints: false,
       showSignature: false,
       showStudentBox: false,
       booklet: "none",
-      dividers: s.dividers ?? cols === 2,
+      dividers: s.dividers ?? true,
       footerNote: "Ders notu — tekrar etmeyi unutma.",
     },
   }
@@ -424,9 +417,9 @@ export const inferDocumentCategory = (
     return itemCategory
   }
   if (!design.showStudentBox) return "Konu anlatımı"
-  if (design.columns === 2 && !design.showPoints) return "Test"
-  if (!design.showPoints) return "Çalışma kâğıdı"
-  return "Yazılı"
+  if (design.showPoints) return "Yazılı"
+  if (design.booklet !== "none") return "Test"
+  return "Çalışma kâğıdı"
 }
 
 export const templateCategories = [

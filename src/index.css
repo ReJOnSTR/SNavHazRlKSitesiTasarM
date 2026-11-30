@@ -2823,22 +2823,22 @@
 }
 
 .formula-block {
-  padding: 10px 14px;
+  padding: 7px 10px;
   border: 0;
   background: color-mix(in srgb, var(--paper-accent) 5%, #f8fafc);
-  border-radius: 8px;
+  border-radius: 7px;
 }
 
 .formula-block .formula-display {
-  margin: 4px 0 6px;
-  padding: 9px 14px;
+  margin: 3px 0 4px;
+  padding: 6px 10px;
   background: #ffffff;
   border: 1px solid color-mix(in srgb, var(--paper-accent) 16%, #e2e8f0);
   border-radius: 6px;
   text-align: center;
   font-family: inherit;
   font-style: normal;
-  font-size: calc(var(--q-size) + 5px);
+  font-size: calc(var(--q-size) + 1.5px);
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #0f172a;
@@ -2850,7 +2850,7 @@
 .info-block p {
   margin: 0;
   font-size: var(--q-size);
-  line-height: 1.62;
+  line-height: 1.48;
 }
 
 .formula-block p {
@@ -2861,28 +2861,28 @@
 }
 
 .text-block {
-  padding: 8px 12px;
+  padding: 7px 10px;
   border-left: 3px solid var(--paper-accent);
   background: color-mix(in srgb, var(--paper-accent) 3.5%, #ffffff);
   border-radius: 0 6px 6px 0;
 }
 
 .text-block h4 {
-  margin: 0 0 5px;
+  margin: 0 0 3px;
   color: var(--paper-accent);
-  font-size: calc(var(--q-size) + 1.5px);
+  font-size: calc(var(--q-size) + 1px);
   font-weight: 800;
 }
 
 .text-block p+p {
-  margin-top: 6px;
+  margin-top: 5px;
 }
 
 .info-block {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 10px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 7px 10px;
   background: #f6f6f6;
   border-left: 3px solid #555;
   border-radius: 0 4px 4px 0;
@@ -2895,13 +2895,13 @@
 }
 
 .info-badge {
-  width: 20px;
-  height: 20px;
+  width: 17px;
+  height: 17px;
   display: grid;
   place-items: center;
   color: white;
   background: #555;
-  border-radius: 6px;
+  border-radius: 5px;
   flex-shrink: 0;
 }
 
@@ -2934,21 +2934,21 @@
 }
 
 .example-block {
-  padding: 10px 12px;
+  padding: 7px 10px;
   border: 0;
   background: color-mix(in srgb, var(--paper-accent) 4%, #f8fafc);
   border-radius: 6px;
 }
 
 .example-solution {
-  margin-top: 8px;
-  padding: 5px 10px;
+  margin-top: 5px;
+  padding: 4px 8px;
   border-top: 0;
   border-left: 2.5px solid var(--paper-accent);
   background: rgba(255, 255, 255, 0.8);
   border-radius: 0 4px 4px 0;
   font-size: var(--q-size);
-  line-height: 1.7;
+  line-height: 1.46;
 }
 
 .template-lgs .question-number {
@@ -3893,7 +3893,7 @@
 }
 
 .exam-paper.size-small {
-  --q-size: 8.5px;
+  --q-size: 8px;
 }
 
 .exam-paper.size-large {
@@ -3910,6 +3910,11 @@
 .exam-paper .paper-question {
   padding-top: var(--q-gap);
   padding-bottom: var(--q-gap);
+}
+
+.exam-paper.two-columns .paper-question {
+  padding-left: 5px;
+  padding-right: 5px;
 }
 
 .exam-paper .question-number {
@@ -13756,9 +13761,9 @@ body {
 }
 
 .new-exam-modal {
-  width: min(1180px, 94vw);
-  height: min(820px, 90vh);
-  max-height: 90vh;
+  width: min(1080px, 93vw);
+  height: min(760px, 88vh);
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -13778,7 +13783,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 22px;
+  padding: 13px 18px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
   flex-shrink: 0;
@@ -13792,9 +13797,9 @@ body {
 }
 
 .new-exam-head-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
   background: var(--accent-soft);
   color: var(--accent-dark);
   display: grid;
@@ -13804,7 +13809,7 @@ body {
 
 .new-exam-head-title h2 {
   margin: 0;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.015em;
@@ -13812,7 +13817,7 @@ body {
 
 .new-exam-head-title p {
   margin: 2px 0 0;
-  font-size: 12px;
+  font-size: 11.5px;
   color: var(--muted);
 }
 
@@ -13820,17 +13825,17 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 276px minmax(0, 1fr);
+  grid-template-columns: 246px minmax(0, 1fr);
   overflow: hidden;
 }
 
 .new-exam-sidebar {
   background: var(--canvas);
   border-right: 1px solid var(--line);
-  padding: 18px 16px;
+  padding: 14px 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   overflow-y: auto;
   min-height: 0;
 }
@@ -14016,7 +14021,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 20px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--line);
   background: var(--surface);
   flex-shrink: 0;
@@ -14093,10 +14098,10 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 20px 24px;
+  padding: 14px 16px 20px;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(188px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 13px;
   align-content: start;
 }
 
@@ -14140,7 +14145,7 @@ body {
 .new-exam-preview-stage {
   position: relative;
   width: 100%;
-  padding: 14px 14px 12px;
+  padding: 11px 10px 10px;
   display: flex;
   justify-content: center;
   background: color-mix(in srgb, var(--tile-accent, var(--accent)) 6%, var(--canvas));
@@ -14148,8 +14153,8 @@ body {
 }
 
 .new-exam-preview-box {
-  width: 156px;
-  height: 220px;
+  width: 140px;
+  height: 198px;
   overflow: hidden;
   border-radius: 3px;
   background: #ffffff;
@@ -14176,15 +14181,15 @@ body {
 }
 
 .new-exam-preview-box .paper-viewport {
-  width: 156px;
-  height: 220px;
+  width: 140px;
+  height: 198px;
   overflow: hidden;
 }
 
 .new-exam-preview-box .paper-stack {
   width: 720px;
   zoom: 1 !important;
-  transform: scale(0.216667);
+  transform: scale(0.194444);
   transform-origin: top left;
   gap: 0;
 }
@@ -14234,14 +14239,14 @@ body {
 }
 
 .new-exam-tpl-meta {
-  padding: 11px 12px 12px;
+  padding: 9px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
 }
 
 .new-exam-tpl-meta strong {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.25;
@@ -14251,15 +14256,15 @@ body {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 600;
   color: var(--muted);
 }
 
 .new-exam-tpl-meta p {
   margin: 2px 0 0;
-  font-size: 11px;
-  line-height: 1.38;
+  font-size: 10.5px;
+  line-height: 1.35;
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
@@ -14272,7 +14277,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 22px;
+  padding: 11px 18px;
   background: var(--surface);
   border-top: 1px solid var(--line);
   flex-wrap: wrap;
