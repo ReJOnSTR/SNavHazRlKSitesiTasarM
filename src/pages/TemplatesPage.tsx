@@ -109,7 +109,7 @@ export type TemplateDesign = {
   booklet: "none" | "A" | "B"
 }
 
-type TemplateItem = {
+export type TemplateItem = {
   id: string
   name: string
   category: "Yazılı" | "Test" | "Çalışma kâğıdı" | "Konu anlatımı" | "Şablonlarım"
@@ -146,7 +146,7 @@ export const baseDesign: TemplateDesign = {
 
 const base = baseDesign
 
-const templates: TemplateItem[] = [
+export const builtInTemplates: TemplateItem[] = [
   {
     id: "meb",
     name: "MEB resmî yazılı",
@@ -544,7 +544,7 @@ const templates: TemplateItem[] = [
   },
 ]
 
-const categories = [
+export const templateCategories = [
   "Tümü",
   "Yazılı",
   "Test",
@@ -603,7 +603,7 @@ export default function TemplatesPage({
   renderInspector,
 }: TemplatesPageProps) {
   const [search, setSearch] = useState("")
-  const [category, setCategory] = useState<typeof categories[number]>("Tümü")
+  const [category, setCategory] = useState<typeof templateCategories[number]>("Tümü")
   const [custom, setCustom] = useState<TemplateItem[]>(() => loadCustom(userId))
   const [draft, setDraft] = useState<Draft | null>(null)
 
@@ -624,7 +624,7 @@ export default function TemplatesPage({
     }
   }, [custom, userId])
 
-  const all = useMemo(() => [...custom, ...templates], [custom])
+  const all = useMemo(() => [...custom, ...builtInTemplates], [custom])
 
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("tr")
@@ -733,7 +733,7 @@ export default function TemplatesPage({
       <div className="home-scroll page-scroll">
         <div className="page-toolbar">
           <div className="filter-chips" role="tablist" aria-label="Kategori">
-            {categories.map((item) => (
+            {templateCategories.map((item) => (
               <button
                 className={category === item ? "active" : ""}
                 key={item}

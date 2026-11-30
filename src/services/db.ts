@@ -191,14 +191,17 @@ export function listUserExams(userId: string): StoredExam[] {
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
 }
 
-export function createEmptyExam(user: UserAccount): StoredExam {
+export function createEmptyExam(
+  user: UserAccount,
+  options?: { title?: string; design?: PaperDesign },
+): StoredExam {
   const exam: StoredExam = {
     id: crypto.randomUUID(),
     userId: user.id,
     status: "Taslak",
     updatedAt: new Date().toISOString(),
     examMeta: {
-      title: "Yeni Sınav",
+      title: options?.title?.trim() || "Yeni Sınav",
       school: "",
       grade: "",
       subject: "",
@@ -215,7 +218,7 @@ export function createEmptyExam(user: UserAccount): StoredExam {
       showInstruction: false,
     },
     questions: [],
-    design: { ...defaultDesign },
+    design: options?.design ? { ...options.design } : { ...defaultDesign },
   }
   const all = readJson<StoredExam[]>(EXAMS_KEY, [])
   writeJson(EXAMS_KEY, [exam, ...all])

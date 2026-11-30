@@ -36,6 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import AuthView from "./components/AuthView"
 import ExamPaper from "./components/ExamPaper"
 import HomeView from "./components/HomeView"
+import NewExamModal from "./components/NewExamModal"
 import SettingsPage from "./pages/SettingsPage"
 import {
   ContentInspector,
@@ -273,7 +274,17 @@ export default function App() {
 
   const startNewExam = () => {
     if (!user) return
-    const created = createEmptyExam(user)
+    setNewExamModalOpen(true)
+    setMobileSidebarOpen(false)
+  }
+
+  const handleConfirmNewExam = (
+    title: string,
+    selectedDesign: PaperDesign,
+    templateName: string,
+  ) => {
+    if (!user) return
+    const created = createEmptyExam(user, { title, design: selectedDesign })
     setExams((prev) => [created, ...prev])
     setActiveExamId(created.id)
     setExamMeta(created.examMeta)
@@ -282,9 +293,9 @@ export default function App() {
     setPast([])
     setFuture([])
     setSelectedQuestionId(null)
+    setNewExamModalOpen(false)
     setView("editor")
-    setMobileSidebarOpen(false)
-    setToast("Yeni boş sınav oluşturuldu")
+    setToast(`“${title}” (${templateName}) oluşturuldu`)
   }
 
   const openExamById = (id: string) => {
@@ -373,6 +384,7 @@ export default function App() {
   const [pdfProgress, setPdfProgress] = useState("")
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null)
   const [updateModalOpen, setUpdateModalOpen] = useState(false)
+  const [newExamModalOpen, setNewExamModalOpen] = useState(false)
   const closeModalRef = useRef<HTMLButtonElement>(null)
 
   const notify = useCallback((message: string) => setToast(message), [])
@@ -1987,6 +1999,13 @@ export default function App() {
           />
         </div>
       )}
+
+      <NewExamModal
+        open={newExamModalOpen}
+        userId={user.id}
+        onClose={() => setNewExamModalOpen(false)}
+        onCreate={handleConfirmNewExam}
+      />
 
       {updateModalOpen && updateInfo?.status === "available" && (
         <div
