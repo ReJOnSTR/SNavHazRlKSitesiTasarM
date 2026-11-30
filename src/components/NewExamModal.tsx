@@ -101,7 +101,7 @@ export default function NewExamModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop new-exam-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label="Belge oluştur"

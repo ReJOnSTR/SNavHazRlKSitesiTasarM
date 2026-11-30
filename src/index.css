@@ -13900,11 +13900,47 @@ body {
 }
 
 /* Enhanced Belge Oluştur Modal with Visual A4 Template Previews */
+@keyframes new-exam-backdrop-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes new-exam-window-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.new-exam-backdrop {
+  background: rgba(15, 23, 42, 0.52);
+  backdrop-filter: none;
+  padding: 24px;
+  animation: new-exam-backdrop-in 200ms ease;
+}
+
 .new-exam-modal {
-  width: min(940px, 95vw) !important;
-  max-height: 90vh !important;
-  padding: 22px 24px !important;
-  gap: 16px !important;
+  width: min(1140px, 95vw) !important;
+  height: min(840px, 92vh);
+  max-height: 92vh !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  background: var(--surface, #ffffff);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  animation: new-exam-window-in 260ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center center;
 }
 
 .new-exam-header {
@@ -13912,7 +13948,8 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 12px;
+  padding: 18px 24px;
+  background: var(--bg-soft, #f7f8f6);
   border-bottom: 1px solid var(--line);
 }
 
@@ -13920,7 +13957,7 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
   color: var(--accent-dark, var(--accent));
   display: grid;
   place-items: center;
@@ -13930,7 +13967,12 @@ body {
 .new-exam-top-controls {
   display: grid;
   grid-template-columns: 1.5fr 1fr;
-  gap: 12px;
+  gap: 14px;
+  padding: 18px 24px 0;
+}
+
+.new-exam-tpl-section {
+  padding: 16px 24px 18px;
 }
 
 .new-exam-search-field {
@@ -13975,7 +14017,10 @@ body {
 
 .new-exam-tpl-grid {
   grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)) !important;
-  max-height: 410px !important;
+  flex: 1;
+  min-height: 0;
+  max-height: none !important;
+  align-content: start;
   gap: 12px !important;
 }
 
@@ -14054,9 +14099,14 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-top: 12px;
+  padding: 14px 24px;
+  background: var(--bg-soft, #f7f8f6);
   border-top: 1px solid var(--line);
   flex-wrap: wrap;
+}
+
+.new-exam-modal .settings-error {
+  margin: 0 24px 12px;
 }
 
 .new-exam-selected-summary {
