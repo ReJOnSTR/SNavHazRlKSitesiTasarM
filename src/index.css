@@ -13587,7 +13587,7 @@ body {
   --logo-h: 34px;
 }
 
-/* Crisp miniature A4 rendering in Templates gallery */
+/* Crisp 1:1 miniature A4 rendering in Templates gallery via exact transform scale */
 .template-preview {
   width: 177px !important;
   height: 250px !important;
@@ -13602,6 +13602,9 @@ body {
 }
 
 .template-preview .paper-stack {
+  width: 720px;
+  zoom: 1 !important;
+  transform: scale(0.245833);
   transform-origin: top left;
 }
 
