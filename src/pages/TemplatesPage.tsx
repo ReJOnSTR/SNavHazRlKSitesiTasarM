@@ -483,6 +483,7 @@ type TemplatesPageProps = {
   renderPreview: (
     design: TemplateDesign,
     category?: TemplateItem["category"],
+    thumbnailWidth?: number,
   ) => ReactNode
   renderInspector: (
     design: TemplateDesign,
@@ -767,7 +768,7 @@ export default function TemplatesPage({
                     }}
                   >
                     <div className="template-preview">
-                      {renderPreview(item.design, item.category)}
+                      {renderPreview(item.design, item.category, 177)}
                     </div>
                     <span className="stage-hint">
                       <Paintbrush size={12} />

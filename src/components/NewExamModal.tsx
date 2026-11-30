@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   Circle,
   ClipboardList,
+  Eye,
   FilePlus2,
   FileText,
   Layers,
@@ -33,6 +34,7 @@ type NewExamModalProps = {
   renderPreview: (
     design: PaperDesign,
     category?: TemplateItem["category"],
+    thumbnailWidth?: number,
   ) => ReactNode
 }
 
@@ -88,6 +90,7 @@ export default function NewExamModal({
   const [category, setCategory] = useState<CategoryKey>("Yazılı")
   const [search, setSearch] = useState("")
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [previewTemplate, setPreviewTemplate] = useState<TemplateItem | null>(null)
   const [favoriteIds, setFavoriteIds] = useState<string[]>(() =>
     loadFavoriteTemplateIds(userId),
   )
@@ -100,6 +103,7 @@ export default function NewExamModal({
     setCategory("Yazılı")
     setSearch("")
     setSelectedId(null)
+    setPreviewTemplate(null)
     setFavoriteIds(loadFavoriteTemplateIds(userId))
     setError("")
     const timer = window.setTimeout(() => {
@@ -112,12 +116,16 @@ export default function NewExamModal({
     if (!open) return
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        onClose()
+        if (previewTemplate) {
+          setPreviewTemplate(null)
+        } else {
+          onClose()
+        }
       }
     }
     window.addEventListener("keydown", handleKeyDown)
     return () => window.removeEventListener("keydown", handleKeyDown)
-  }, [open, onClose])
+  }, [open, onClose, previewTemplate])
 
   const toggleFavorite = (id: string) => {
     setFavoriteIds((prev) => {
@@ -306,6 +314,14 @@ export default function NewExamModal({
                       : "Tek sütun"}
                   </span>
                   <p>{selectedTemplate.description}</p>
+                  <button
+                    type="button"
+                    className="new-exam-selected-preview-btn"
+                    onClick={() => setPreviewTemplate(selectedTemplate)}
+                  >
+                    <Eye size={13} />
+                    <span>Tam sayfa incele</span>
+                  </button>
                 </>
               ) : (
                 <p className="new-exam-selected-hint">
@@ -383,7 +399,7 @@ export default function NewExamModal({
                     >
                       <div className="new-exam-preview-stage">
                         <div className="new-exam-preview-box">
-                          {renderPreview(tpl.design, tpl.category)}
+                          {renderPreview(tpl.design, tpl.category, 166)}
                         </div>
                         <button
                           type="button"
@@ -402,6 +418,18 @@ export default function NewExamModal({
                             <Check size={13} />
                           </span>
                         )}
+                        <button
+                          type="button"
+                          className="new-exam-zoom-btn"
+                          aria-label={`${tpl.name} tam önizleme`}
+                          title="Tam sayfa önizle"
+                          onClick={(e) => {
+                            e.stopPropagation()
+                            setPreviewTemplate(tpl)
+                          }}
+                        >
+                          <Eye size={13} />
+                        </button>
                       </div>
                       <div className="new-exam-tpl-meta">
                         <strong>{tpl.name}</strong>
@@ -457,6 +485,59 @@ export default function NewExamModal({
             </button>
           </div>
         </div>
+
+        {previewTemplate && (
+          <div
+            className="new-exam-full-preview"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${previewTemplate.name} tam sayfa önizleme`}
+            onClick={() => setPreviewTemplate(null)}
+          >
+            <div
+              className="new-exam-full-bar"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="new-exam-full-info">
+                <span
+                  className="new-exam-tpl-swatch"
+                  style={{ background: previewTemplate.design.accent }}
+                />
+                <strong>{previewTemplate.name}</strong>
+                <span>{previewTemplate.category}</span>
+              </div>
+              <div className="new-exam-full-actions">
+                <button
+                  type="button"
+                  className="button button-primary"
+                  onClick={() => {
+                    setSelectedId(previewTemplate.id)
+                    if (error) setError("")
+                    setPreviewTemplate(null)
+                  }}
+                >
+                  Bu şablonu seç
+                </button>
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label="Önizlemeyi kapat"
+                  onClick={() => setPreviewTemplate(null)}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+            <div
+              className="new-exam-full-canvas"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="new-exam-full-sheet">
+                {renderPreview(previewTemplate.design, previewTemplate.category, 460)}
+              </div>
+            </div>
+          </div>
+        )}
       </form>
     </div>
   )

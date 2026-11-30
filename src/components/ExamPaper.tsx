@@ -110,6 +110,7 @@ export type ExamPaperProps = {
   onDelete: (id: number) => void
   maxPages?: number
   zoomScale?: number
+  thumbnailWidth?: number
 }
 
 export default function ExamPaper({
@@ -129,6 +130,7 @@ export default function ExamPaper({
   onDelete,
   maxPages,
   zoomScale = 1,
+  thumbnailWidth,
 }: ExamPaperProps) {
   const [draggedId, setDraggedId] = useState<number | null>(null)
   const [dragOverId, setDragOverId] = useState<number | null>(null)
@@ -1167,6 +1169,7 @@ export default function ExamPaper({
   }, [questions, design, examMeta, totalPoints, showOpticalForm, maxPages, fontsReady, imagesLoaded])
 
   useEffect(() => {
+    if (thumbnailWidth) return
     const viewport = viewportRef.current
     if (!viewport) return
     const observer = new ResizeObserver(([entry]) => {
@@ -1174,9 +1177,13 @@ export default function ExamPaper({
     })
     observer.observe(viewport)
     return () => observer.disconnect()
-  }, [])
+  }, [thumbnailWidth])
 
   const effectiveZoom = Math.max(0.15, Math.min(2.2, fitZoom * zoomScale))
+  const thumbnailHeight = thumbnailWidth
+    ? Math.round((thumbnailWidth * PAGE_HEIGHT) / PAGE_WIDTH)
+    : undefined
+  const thumbnailScale = thumbnailWidth ? thumbnailWidth / PAGE_WIDTH : undefined
 
   const renderColumns = (cols: number[][]) => (
     <div className="paper-questions">
@@ -1202,13 +1209,46 @@ export default function ExamPaper({
     <div
       className={`paper-viewport${zoomScale > 1 ? " is-zoomed" : ""}`}
       ref={viewportRef}
+      style={
+        thumbnailWidth && thumbnailHeight
+          ? {
+              width: thumbnailWidth,
+              height: thumbnailHeight,
+              overflow: "hidden",
+              position: "relative",
+            }
+          : undefined
+      }
     >
-      <div className="paper-stack" style={{ zoom: effectiveZoom }}>
+      <div
+        className="paper-stack"
+        style={
+          thumbnailScale
+            ? {
+                position: "absolute",
+                top: 0,
+                left: 0,
+                width: PAGE_WIDTH,
+                height: PAGE_HEIGHT,
+                margin: 0,
+                gap: 0,
+                transform: `scale(${thumbnailScale})`,
+                transformOrigin: "top left",
+              }
+            : { zoom: effectiveZoom }
+        }
+      >
         {pages.slice(0, maxPages).map((page, pageIndex) => (
-          <div className="paper-page-wrap" key={pageIndex}>
-            <div className="page-label">
-              Sayfa {pageIndex + 1} / {pages.length}
-            </div>
+          <div
+            className="paper-page-wrap"
+            key={pageIndex}
+            style={thumbnailWidth ? { display: "block" } : undefined}
+          >
+            {!thumbnailWidth && (
+              <div className="page-label">
+                Sayfa {pageIndex + 1} / {pages.length}
+              </div>
+            )}
             <article className={paperClass} style={paperStyle} lang="tr">
               {watermark}
               {pageIndex === 0 ? header : runningHead}

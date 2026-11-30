@@ -1013,6 +1013,7 @@ export default function App() {
   const renderTemplatePreview = (
     previewDesign: PaperDesign,
     tplCategory?: TemplateItem["category"],
+    thumbnailWidth?: number,
   ) => {
     const resolvedCategory = inferDocumentCategory(tplCategory, previewDesign)
     const school = examMeta.school?.trim() || "Atatürk Anadolu Lisesi"
@@ -1451,6 +1452,7 @@ export default function App() {
         showAnswerKey={false}
         preview
         maxPages={1}
+        thumbnailWidth={thumbnailWidth}
         design={previewDesign}
         onSelectQuestion={() => undefined}
         onSelectExam={() => undefined}
