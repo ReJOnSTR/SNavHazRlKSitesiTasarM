@@ -192,12 +192,6 @@ export function listUserExams(userId: string): StoredExam[] {
 }
 
 export function createEmptyExam(user: UserAccount): StoredExam {
-  const today = new Intl.DateTimeFormat("tr-TR", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  }).format(new Date())
-
   const exam: StoredExam = {
     id: crypto.randomUUID(),
     userId: user.id,
@@ -207,15 +201,18 @@ export function createEmptyExam(user: UserAccount): StoredExam {
       title: "Yeni Sınav",
       school: "",
       grade: "",
-      subject: user.branch || "",
+      subject: "",
       topic: "",
-      duration: 40,
-      date: today,
-      academicYear: "2025–2026",
+      duration: 0,
+      date: "",
+      academicYear: "",
       term: "1",
       examNo: "1",
-      teacher: user.name,
+      teacher: "",
       targetPoints: 100,
+      showExamPeriod: false,
+      showPoints: false,
+      showInstruction: false,
     },
     questions: [],
     design: { ...defaultDesign },

@@ -911,8 +911,8 @@ export function ExamInspector({
         </FormField>
         <FormField label="Kurum / bakanlık satırı">
           <input
-            value={examMeta.institutionLabel ?? "T.C. Millî Eğitim Bakanlığı"}
-            placeholder="Boş bırakırsanız gizlenir"
+            value={examMeta.institutionLabel ?? ""}
+            placeholder="Örn. T.C. Millî Eğitim Bakanlığı"
             onChange={(event) => onUpdate({ institutionLabel: event.target.value })}
           />
         </FormField>
@@ -927,7 +927,7 @@ export function ExamInspector({
           <textarea
             rows={2}
             value={examMeta.instructionText ?? ""}
-            placeholder="Şablon varsayılanı (gizlemek için alttan kapatın)"
+            placeholder="Örn. Her soruyu dikkatlice okuyunuz."
             onChange={(event) => onUpdate({ instructionText: event.target.value })}
           />
         </FormField>

@@ -187,16 +187,13 @@ export default function ExamPaper({
   const hasDuration = examMeta.showDuration !== false && examMeta.duration > 0
   const hasDate = examMeta.showDate !== false && Boolean(examMeta.date?.trim())
   const hasGrade = Boolean(examMeta.grade?.trim())
-  const hasPoints = examMeta.showPoints !== false
+  const hasPoints = examMeta.showPoints !== false && (totalPoints > 0 || questions.length > 0)
   const hasSchool = design.showSchoolHeader && Boolean(examMeta.school?.trim())
   const yearLabel = examMeta.academicYear?.trim() || ""
   const schoolLine = [hasSchool ? examMeta.school.trim() : "", yearLabel]
     .filter(Boolean)
     .join(" · ")
-  const institutionText =
-    examMeta.institutionLabel !== undefined
-      ? examMeta.institutionLabel.trim()
-      : "T.C. Millî Eğitim Bakanlığı"
+  const institutionText = examMeta.institutionLabel?.trim() ?? ""
   const examLabel =
     examMeta.showExamPeriod !== false
       ? `${examMeta.term ?? "2"}. Dönem ${examMeta.examNo ?? "1"}. Yazılı`
@@ -231,13 +228,16 @@ export default function ExamPaper({
       ? examMeta.headerTitle.trim()
       : examMeta.subject?.trim()
         ? `${examMeta.subject} Dersi`
-        : examMeta.title?.trim() || ""
+        : ""
   const examSubtitle =
     examMeta.headerSubtitle !== undefined
       ? examMeta.headerSubtitle.trim()
       : [examMeta.topic?.trim(), examLabel].filter(Boolean).join(" · ")
-  const customBadge =
-    examMeta.headerBadge !== undefined ? examMeta.headerBadge.trim() : undefined
+  const customBadge = examMeta.headerBadge?.trim() ?? ""
+  const customInstruction =
+    examMeta.showInstruction === false
+      ? ""
+      : examMeta.instructionText?.trim() ?? ""
 
   const watermark =
     design.watermark === "none" ? null : (
@@ -463,16 +463,9 @@ export default function ExamPaper({
               </tbody>
             </table>
           )}
-          {examMeta.showInstruction !== false &&
-            (examMeta.instructionText !== undefined
-              ? examMeta.instructionText.trim()
-              : "Soruların puan değerleri yanlarında belirtilmiştir. Cevaplarınızı sorunun altındaki boşluğa okunaklı biçimde yazınız.") && (
-              <p className="meb-instruction">
-                {examMeta.instructionText !== undefined
-                  ? examMeta.instructionText.trim()
-                  : "Soruların puan değerleri yanlarında belirtilmiştir. Cevaplarınızı sorunun altındaki boşluğa okunaklı biçimde yazınız."}
-              </p>
-            )}
+          {customInstruction && (
+            <p className="meb-instruction">{customInstruction}</p>
+          )}
         </div>
       ) : design.template === "lgs" ? (
         <div className="lgs-head">
@@ -504,33 +497,20 @@ export default function ExamPaper({
               <i />
             </div>
           )}
-          {examMeta.showInstruction !== false &&
-            (examMeta.instructionText !== undefined
-              ? examMeta.instructionText.trim()
-              : `Bu testte ${questionItems.length} soru vardır. Cevaplarınızı cevap kâğıdındaki ilgili alana işaretleyiniz.`) && (
-              <p className="lgs-instr">
-                <b>Açıklama</b>
-                {examMeta.instructionText !== undefined
-                  ? examMeta.instructionText.trim()
-                  : `Bu testte ${questionItems.length} soru vardır. Cevaplarınızı cevap kâğıdındaki ilgili alana işaretleyiniz.`}
-              </p>
-            )}
+          {customInstruction && (
+            <p className="lgs-instr">
+              <b>Açıklama</b>
+              {customInstruction}
+            </p>
+          )}
         </div>
       ) : design.template === "tyt" ? (
         <div className="d-head tyt-head">
           <div className="tyt-ribbon-bar">
             {logoCell}
-            {(customBadge !== undefined
-              ? customBadge
-              : design.booklet !== "none"
-                ? `KİTAPÇIK ${design.booklet}`
-                : "DENEME") && (
+            {(customBadge || design.booklet !== "none") && (
               <span className="tyt-ribbon">
-                {customBadge !== undefined
-                  ? customBadge
-                  : design.booklet !== "none"
-                    ? `KİTAPÇIK ${design.booklet}`
-                    : "DENEME"}
+                {customBadge || `KİTAPÇIK ${design.booklet}`}
               </span>
             )}
             <span className="tyt-ribbon-topic">{examMeta.topic || examTitle}</span>
@@ -559,17 +539,9 @@ export default function ExamPaper({
         <div className="d-head quiz-head">
           <div className="quiz-top-strip">
             {logoCell}
-            {(customBadge !== undefined
-              ? customBadge
-              : hasSchool
-                ? examMeta.school.toLocaleUpperCase("tr")
-                : "TARAMA SINAVI") && (
+            {(customBadge || hasSchool) && (
               <div className="quiz-brand-pill">
-                {customBadge !== undefined
-                  ? customBadge
-                  : hasSchool
-                    ? examMeta.school.toLocaleUpperCase("tr")
-                    : "TARAMA SINAVI"}
+                {customBadge || examMeta.school.toLocaleUpperCase("tr")}
               </div>
             )}
             <div className="quiz-segments" aria-hidden="true">
@@ -620,10 +592,8 @@ export default function ExamPaper({
         <div className="d-head workbook-head">
           <div className="workbook-header-row">
             <div className="workbook-header-left">
-              {(customBadge !== undefined ? customBadge : "ÇALIŞMA FASİKÜLÜ") && (
-                <span className="workbook-tag">
-                  {customBadge !== undefined ? customBadge : "ÇALIŞMA FASİKÜLÜ"}
-                </span>
+              {customBadge && (
+                <span className="workbook-tag">{customBadge}</span>
               )}
               <h1>{examMeta.topic || examTitle}</h1>
               <p>
@@ -720,15 +690,9 @@ export default function ExamPaper({
               )}
             </div>
           )}
-          {(examMeta.showInstruction !== false || hasDuration || hasPoints) && (
+          {(customInstruction || hasDuration || hasPoints) && (
             <div className="min-note">
-              <span>
-                {examMeta.showInstruction === false
-                  ? ""
-                  : examMeta.instructionText !== undefined
-                    ? examMeta.instructionText.trim()
-                    : "Her soruyu dikkatlice okuyunuz."}
-              </span>
+              <span>{customInstruction}</span>
               {(hasDuration || hasPoints) && (
                 <strong>
                   {[hasDuration ? `${examMeta.duration} dakika` : "", hasPoints ? `${totalPoints} puan` : ""]

@@ -498,79 +498,79 @@ export default function MathInput({
   return (
     <div className={`math-input ${compact ? "is-compact" : ""} ${menu ? "menu-open" : ""}`}>
       <div className="math-field-wrap">
-          {multiline ? <textarea rows={rows} {...fieldProps} /> : <input {...fieldProps} />}
-      {menu && (
-        <div
-          className="math-menu"
-          ref={listRef}
-          role="listbox"
-          onMouseDown={(event) => event.preventDefault()}
-        >
-          {menu.fromSlash && (
-            <div className="math-menu-query">
-              <span>/</span>
-              {menu.query || <em>yazarak arayın: kesir, kök, üs, pi…</em>}
-            </div>
-          )}
-          {items.length === 0 && <div className="math-menu-empty">Sonuç yok — Esc ile kapatın</div>}
-          {structuresShown.length > 0 && (
-            <>
-              <div className="math-menu-label">Yapılar</div>
-              {structuresShown.map((item) => {
-                const index = items.indexOf(item)
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="option"
-                    aria-selected={index === menu.active}
-                    className={`math-menu-item ${index === menu.active ? "is-active" : ""}`}
-                    onMouseEnter={() => setMenu({ ...menu, active: index })}
-                    onClick={() => apply(item)}
-                  >
-                    <span className="math-menu-preview"><span>{item.preview}</span></span>
-                    <span>{item.name}</span>
-                    <code>
-                      {item.before}
-                      {item.after ? "…" + item.after : ""}
-                    </code>
-                  </button>
-                )
-              })}
-            </>
-          )}
-          {symbolsShown.length > 0 && (
-            <>
-              <div className="math-menu-label">Semboller</div>
-              <div className="math-menu-symbols">
-                {symbolsShown.map((item) => {
+        {multiline ? <textarea rows={rows} {...fieldProps} /> : <input {...fieldProps} />}
+        {menu && (
+          <div
+            className="math-menu"
+            ref={listRef}
+            role="listbox"
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            {menu.fromSlash && (
+              <div className="math-menu-query">
+                <span>/</span>
+                {menu.query || <em>yazarak arayın: kesir, kök, üs, pi…</em>}
+              </div>
+            )}
+            {items.length === 0 && <div className="math-menu-empty">Sonuç yok — Esc ile kapatın</div>}
+            {structuresShown.length > 0 && (
+              <>
+                <div className="math-menu-label">Yapılar</div>
+                {structuresShown.map((item) => {
                   const index = items.indexOf(item)
                   return (
                     <button
                       key={item.id}
                       type="button"
                       role="option"
-                      title={item.name}
-                      aria-label={item.name}
                       aria-selected={index === menu.active}
-                      className={`math-menu-symbol ${index === menu.active ? "is-active" : ""}`}
+                      className={`math-menu-item ${index === menu.active ? "is-active" : ""}`}
                       onMouseEnter={() => setMenu({ ...menu, active: index })}
                       onClick={() => apply(item)}
                     >
-                      {item.preview}
+                      <span className="math-menu-preview"><span>{item.preview}</span></span>
+                      <span>{item.name}</span>
+                      <code>
+                        {item.before}
+                        {item.after ? "…" + item.after : ""}
+                      </code>
                     </button>
                   )
                 })}
-              </div>
-            </>
-          )}
-          <div className="math-menu-foot">
-            <span><kbd>↑</kbd><kbd>↓</kbd> seç</span>
-            <span><kbd>Enter</kbd> ekle</span>
-            <span><kbd>Esc</kbd> kapat</span>
+              </>
+            )}
+            {symbolsShown.length > 0 && (
+              <>
+                <div className="math-menu-label">Semboller</div>
+                <div className="math-menu-symbols">
+                  {symbolsShown.map((item) => {
+                    const index = items.indexOf(item)
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        role="option"
+                        title={item.name}
+                        aria-label={item.name}
+                        aria-selected={index === menu.active}
+                        className={`math-menu-symbol ${index === menu.active ? "is-active" : ""}`}
+                        onMouseEnter={() => setMenu({ ...menu, active: index })}
+                        onClick={() => apply(item)}
+                      >
+                        {item.preview}
+                      </button>
+                    )
+                  })}
+                </div>
+              </>
+            )}
+            <div className="math-menu-foot">
+              <span><kbd>↑</kbd><kbd>↓</kbd> seç</span>
+              <span><kbd>Enter</kbd> ekle</span>
+              <span><kbd>Esc</kbd> kapat</span>
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       </div>
 

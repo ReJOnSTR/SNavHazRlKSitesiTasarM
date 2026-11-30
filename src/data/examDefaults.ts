@@ -70,13 +70,16 @@ export const emptyExamMeta: ExamMeta = {
   grade: "",
   subject: "",
   topic: "",
-  duration: 40,
+  duration: 0,
   date: "",
-  academicYear: "2025–2026",
+  academicYear: "",
   term: "1",
   examNo: "1",
   teacher: "",
   targetPoints: 100,
+  showExamPeriod: false,
+  showPoints: false,
+  showInstruction: false,
 }
 
 export const createQuestion = (type: QuestionType, id: number): Question => {
