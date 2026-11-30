@@ -13485,11 +13485,15 @@ body {
 }
 
 .template-lecture .paper-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border-top: 0;
 }
 
 .lecture-footer-bar {
+  position: relative;
   width: 100%;
   height: 18px;
   border-radius: 999px;
@@ -13504,9 +13508,11 @@ body {
   height: 24px;
   background: #ffffff;
   border: 2px solid var(--paper-accent, #7e74b5);
+  border-radius: 4px;
   transform: rotate(45deg);
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
 }
 
@@ -13514,6 +13520,7 @@ body {
   transform: rotate(-45deg);
   font-size: 10px;
   font-weight: 800;
+  line-height: 1;
   color: #0f172a;
 }
 
