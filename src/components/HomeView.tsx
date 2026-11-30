@@ -1,4 +1,6 @@
 import {
+  ChevronRight,
+  Clock,
   FileText,
   LayoutTemplate,
   Menu,
@@ -43,18 +45,21 @@ export default function HomeView({
   onAllExams: () => void
 }) {
   const [query, setQuery] = useState("")
+  const [statusFilter, setStatusFilter] = useState<
+    "Tümü" | StoredExam["status"]
+  >("Tümü")
 
   const visibleExams = useMemo(() => {
     const q = query.trim().toLocaleLowerCase("tr")
-    const filtered = q
-      ? exams.filter((e) =>
-          `${e.examMeta.title} ${e.examMeta.topic} ${e.examMeta.grade}`
-            .toLocaleLowerCase("tr")
-            .includes(q),
-        )
-      : exams
-    return filtered.slice(0, 4)
-  }, [exams, query])
+    const filtered = exams.filter((e) => {
+      if (statusFilter !== "Tümü" && e.status !== statusFilter) return false
+      if (!q) return true
+      return `${e.examMeta.title} ${e.examMeta.subject} ${e.examMeta.topic} ${e.examMeta.grade}`
+        .toLocaleLowerCase("tr")
+        .includes(q)
+    })
+    return q || statusFilter !== "Tümü" ? filtered : filtered.slice(0, 6)
+  }, [exams, query, statusFilter])
 
   const totalExamQuestions = useMemo(
     () =>
@@ -146,19 +151,47 @@ export default function HomeView({
         <div className="home-grid">
           <section className="home-card recent-card">
             <div className="home-card-header">
-              <h2>Son sınavlar</h2>
-              <button type="button" onClick={onAllExams}>
+              <div className="home-card-title-row">
+                <h2>Son sınavlar</h2>
+                {exams.length > 0 && (
+                  <div className="home-status-pills" role="tablist">
+                    {(["Tümü", "Taslak", "Hazır", "Yazdırıldı"] as const).map(
+                      (st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          role="tab"
+                          aria-selected={statusFilter === st}
+                          className={statusFilter === st ? "active" : ""}
+                          onClick={() => setStatusFilter(st)}
+                        >
+                          {st}
+                        </button>
+                      ),
+                    )}
+                  </div>
+                )}
+              </div>
+              <button type="button" className="home-see-all" onClick={onAllExams}>
                 Tümünü gör
               </button>
             </div>
             {visibleExams.length === 0 ? (
-              <div className="page-empty" style={{ padding: "24px 12px" }}>
+              <div className="page-empty" style={{ padding: "28px 12px" }}>
                 <FileText size={24} />
-                <strong>Henüz sınavın yok</strong>
-                <span>İlk sınavını oluşturarak başla.</span>
+                <strong>
+                  {exams.length === 0
+                    ? "Henüz sınavın yok"
+                    : "Eşleşen sınav bulunamadı"}
+                </strong>
+                <span>
+                  {exams.length === 0
+                    ? "İlk sınavını oluşturarak başla."
+                    : "Arama veya durum filtresini temizleyebilirsin."}
+                </span>
               </div>
             ) : (
-              <ul>
+              <ul className="home-exam-list">
                 {visibleExams.map((exam) => {
                   const qCount = exam.questions.filter(
                     (q) => !isContentType(q.type),
@@ -167,19 +200,40 @@ export default function HomeView({
                     (s, q) => (isContentType(q.type) ? s : s + q.points),
                     0,
                   )
+                  const subParts = [
+                    exam.examMeta.subject?.trim(),
+                    exam.examMeta.grade?.trim(),
+                    exam.examMeta.topic?.trim(),
+                  ].filter(Boolean)
                   return (
                     <li key={exam.id}>
                       <button
                         type="button"
+                        className="home-exam-row"
                         onClick={() => onOpenExam(exam.id)}
                       >
-                        <span className="recent-icon">
-                          <FileText size={17} />
+                        <span
+                          className="recent-icon"
+                          style={{
+                            borderLeft: `3px solid ${exam.design.accent || "var(--accent)"}`,
+                          }}
+                        >
+                          <FileText size={16} />
                         </span>
                         <span className="recent-text">
                           <strong>{exam.examMeta.title || "İsimsiz sınav"}</strong>
                           <small>
+                            {subParts.length > 0
+                              ? `${subParts.join(" · ")} · `
+                              : ""}
                             {qCount} soru · {pts} puan
+                            {exam.examMeta.duration > 0 ? (
+                              <>
+                                {" · "}
+                                <Clock size={10} className="inline-clock" />{" "}
+                                {exam.examMeta.duration} dk
+                              </>
+                            ) : null}
                           </small>
                         </span>
                         <span className={`status status-${exam.status}`}>
@@ -188,6 +242,7 @@ export default function HomeView({
                         <span className="recent-date">
                           {formatRelativeDate(exam.updatedAt)}
                         </span>
+                        <ChevronRight size={15} className="recent-arrow" />
                       </button>
                     </li>
                   )
