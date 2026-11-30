@@ -8,12 +8,15 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react"
-import { useMemo, useState } from "react"
+import { type CSSProperties, type ReactNode, useMemo, useState } from "react"
+import Dropdown from "../Dropdown"
 import { isContentType } from "../data/examDefaults"
 import type { StoredExam } from "../services/db"
 import PageHeader from "./PageHeader"
+import { inferDocumentCategory } from "./TemplatesPage"
 
 type ExamStatus = "Taslak" | "Hazır" | "Yazdırıldı"
+type SortMode = "recent" | "title" | "points"
 const filters: ("Tümü" | ExamStatus)[] = ["Tümü", "Taslak", "Hazır", "Yazdırıldı"]
 
 type ExamsPageProps = {
@@ -25,6 +28,7 @@ type ExamsPageProps = {
   onDelete: (id: string) => void
   onPdf: () => void
   onNotify: (message: string) => void
+  renderCover?: (exam: StoredExam, width: number) => ReactNode
 }
 
 function formatDate(iso: string): string {
@@ -45,14 +49,16 @@ export default function ExamsPage({
   onDelete,
   onPdf,
   onNotify,
+  renderCover,
 }: ExamsPageProps) {
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<(typeof filters)[number]>("Tümü")
   const [layout, setLayout] = useState<"grid" | "list">("grid")
+  const [sortMode, setSortMode] = useState<SortMode>("recent")
 
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase("tr")
-    return exams.filter(
+    const filtered = exams.filter(
       (exam) =>
         (filter === "Tümü" || exam.status === filter) &&
         (!query ||
@@ -60,16 +66,36 @@ export default function ExamsPage({
             .toLocaleLowerCase("tr")
             .includes(query)),
     )
-  }, [exams, search, filter])
+    return [...filtered].sort((a, b) => {
+      if (sortMode === "title") {
+        return (a.examMeta.title || "").localeCompare(
+          b.examMeta.title || "",
+          "tr",
+        )
+      }
+      if (sortMode === "points") {
+        const ptsA = a.questions.reduce(
+          (s, q) => (isContentType(q.type) ? s : s + q.points),
+          0,
+        )
+        const ptsB = b.questions.reduce(
+          (s, q) => (isContentType(q.type) ? s : s + q.points),
+          0,
+        )
+        return ptsB - ptsA
+      }
+      return new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
+    })
+  }, [exams, search, filter, sortMode])
 
   return (
     <div className="home-view">
       <PageHeader
         eyebrow="Arşiv"
-        title="Sınavlarım"
-        description="Hazırladığın tüm sınavları buradan aç, kopyala veya düzenle."
+        title="Belgelerim"
+        description="Hazırladığın tüm belgeleri buradan aç, kopyala veya düzenle."
         search={search}
-        searchPlaceholder="Sınav, konu veya sınıf ara"
+        searchPlaceholder="Belge, konu veya sınıf ara"
         onSearch={setSearch}
         onMenu={onMenu}
         actions={
@@ -106,23 +132,36 @@ export default function ExamsPage({
               </button>
             ))}
           </div>
-          <div className="layout-toggle">
-            <button
-              className={layout === "grid" ? "active" : ""}
-              type="button"
-              aria-label="Kart görünümü"
-              onClick={() => setLayout("grid")}
-            >
-              <LayoutGrid size={16} />
-            </button>
-            <button
-              className={layout === "list" ? "active" : ""}
-              type="button"
-              aria-label="Liste görünümü"
-              onClick={() => setLayout("list")}
-            >
-              <List size={16} />
-            </button>
+          <div className="exams-toolbar-right">
+            <Dropdown<SortMode>
+              variant="filter"
+              label="Sıralama"
+              value={sortMode}
+              options={[
+                { value: "recent", label: "Son düzenleme" },
+                { value: "title", label: "Ada göre" },
+                { value: "points", label: "Puana göre" },
+              ]}
+              onChange={setSortMode}
+            />
+            <div className="layout-toggle">
+              <button
+                className={layout === "grid" ? "active" : ""}
+                type="button"
+                aria-label="Kart görünümü"
+                onClick={() => setLayout("grid")}
+              >
+                <LayoutGrid size={16} />
+              </button>
+              <button
+                className={layout === "list" ? "active" : ""}
+                type="button"
+                aria-label="Liste görünümü"
+                onClick={() => setLayout("list")}
+              >
+                <List size={16} />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -130,7 +169,7 @@ export default function ExamsPage({
           <div className="page-empty">
             <FileText size={28} />
             <strong>
-              {exams.length === 0 ? "Henüz kayıtlı sınavın yok" : "Sonuç bulunamadı"}
+              {exams.length === 0 ? "Henüz kayıtlı belgen yok" : "Sonuç bulunamadı"}
             </strong>
             <span>
               {exams.length === 0
@@ -148,6 +187,8 @@ export default function ExamsPage({
                 (s, q) => (isContentType(q.type) ? s : s + q.points),
                 0,
               )
+              const docType = inferDocumentCategory(undefined, exam.design)
+              const coverWidth = layout === "grid" ? 132 : 46
               return (
                 <article className="exam-card" key={exam.id}>
                   <button
@@ -155,18 +196,37 @@ export default function ExamsPage({
                     type="button"
                     onClick={() => onOpen(exam.id)}
                   >
-                    <span className="exam-thumb" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="exam-card-text">
-                      <span className={`status status-${exam.status}`}>
-                        {exam.status}
+                    {renderCover ? (
+                      <span
+                        className="exam-thumb has-cover"
+                        style={
+                          {
+                            "--tile-accent": exam.design.accent,
+                          } as CSSProperties
+                        }
+                        aria-hidden="true"
+                      >
+                        <span className="exam-cover-sheet">
+                          {renderCover(exam, coverWidth)}
+                        </span>
                       </span>
-                      <strong>{exam.examMeta.title || "İsimsiz sınav"}</strong>
+                    ) : (
+                      <span className="exam-thumb" aria-hidden="true">
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                        <i />
+                      </span>
+                    )}
+                    <span className="exam-card-text">
+                      <div className="exam-card-badges">
+                        <span className={`status status-${exam.status}`}>
+                          {exam.status}
+                        </span>
+                        <span className="doc-type-badge">{docType}</span>
+                      </div>
+                      <strong>{exam.examMeta.title || "İsimsiz belge"}</strong>
                       <small>
                         {exam.examMeta.grade || "Sınıf yok"} · {qCount} soru ·{" "}
                         {pts} puan

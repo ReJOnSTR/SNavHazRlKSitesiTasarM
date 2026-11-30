@@ -1,6 +1,7 @@
 import { Check, FileText, Plus, Trash2, X } from "lucide-react"
 import { useMemo, useState } from "react"
 import Dropdown from "../Dropdown"
+import { MathText } from "../MathInput"
 import type { StoredBankItem } from "../services/db"
 import PageHeader from "./PageHeader"
 
@@ -155,7 +156,7 @@ export default function BankPage({
       <PageHeader
         eyebrow="Kaynak"
         title="Soru bankası"
-        description="Kendi sorularını ekle, filtrele ve tek tıkla sınavına aktar."
+        description="Kendi sorularını ekle, filtrele ve tek tıkla belgene aktar."
         search={search}
         searchPlaceholder="Soru metninde veya konuda ara"
         onSearch={setSearch}
@@ -225,6 +226,14 @@ export default function BankPage({
                 placeholder="Soru metnini yazın..."
                 onChange={(e) => setNewPrompt(e.target.value)}
               />
+              {newPrompt.trim() && (
+                <div className="bank-live-preview">
+                  <span>Önizleme:</span>
+                  <div>
+                    <MathText text={newPrompt} />
+                  </div>
+                </div>
+              )}
             </label>
             <label className="form-field">
               <span>Doğru cevap / Çözüm</span>
@@ -306,7 +315,16 @@ export default function BankPage({
                         {item.difficulty}
                       </span>
                     </div>
-                    <p>{item.prompt}</p>
+                    <p>
+                      <MathText text={item.prompt} />
+                    </p>
+                    {item.image && (
+                      <img
+                        className="bank-item-thumb"
+                        src={item.image}
+                        alt="Soru görseli"
+                      />
+                    )}
                     {item.options && (
                       <div className="bank-options">
                         {item.options.map((option, index) => (
@@ -319,14 +337,15 @@ export default function BankPage({
                             }
                             key={`${item.id}-${index}`}
                           >
-                            {String.fromCharCode(65 + index)}) {option}
+                            {String.fromCharCode(65 + index)}){" "}
+                            <MathText text={option} />
                           </span>
                         ))}
                       </div>
                     )}
                     {!item.options && (
                       <small className="bank-answer">
-                        Cevap: {item.correctAnswer}
+                        Cevap: <MathText text={item.correctAnswer} />
                       </small>
                     )}
                   </div>
@@ -376,7 +395,7 @@ export default function BankPage({
           onClick={() => addSelected(selected)}
         >
           <Plus size={16} />
-          Sınava ekle
+          Belgeye ekle
         </button>
       </div>
     </div>

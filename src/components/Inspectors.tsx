@@ -1,5 +1,6 @@
 import {
   Check,
+  ChevronDown,
   Download,
   Image as ImageIcon,
   Plus,
@@ -444,275 +445,304 @@ export function DesignInspector({
 }) {
   return (
     <div className="inspector-content">
-      <div className="design-group">
-        <span className="group-label">Şablon</span>
-        <div className="template-grid">
-          {templateOptions.map((option) => (
-            <button
-              className={`template-card ${
-                design.template === option.value ? "active" : ""
-              }`}
-              key={option.value}
-              type="button"
-              aria-pressed={design.template === option.value}
-              onClick={() => onUpdate({ template: option.value })}
-            >
-              <span className={`template-thumb thumb-${option.value}`}>
-                <i />
-                <i />
-                <i />
-                <i />
-              </span>
-              <strong>{option.label}</strong>
-              <small>{option.description}</small>
-            </button>
-          ))}
-        </div>
-      </div>
+      <details className="inspector-accordion" open>
+        <summary>
+          <span>Şablon ve renk</span>
+          <ChevronDown size={15} />
+        </summary>
+        <div className="inspector-accordion-body">
+          <div className="design-group">
+            <span className="group-label">Şablon</span>
+            <div className="template-grid">
+              {templateOptions.map((option) => (
+                <button
+                  className={`template-card ${
+                    design.template === option.value ? "active" : ""
+                  }`}
+                  key={option.value}
+                  type="button"
+                  aria-pressed={design.template === option.value}
+                  onClick={() => onUpdate({ template: option.value })}
+                >
+                  <span className={`template-thumb thumb-${option.value}`}>
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  <strong>{option.label}</strong>
+                  <small>{option.description}</small>
+                </button>
+              ))}
+            </div>
+          </div>
 
-      <div className="design-group">
-        <span className="group-label">Vurgu rengi</span>
-        <div className="swatches">
-          {accentOptions.map((color) => (
-            <button
-              className={design.accent === color ? "active" : ""}
-              key={color}
-              type="button"
-              aria-label={`Vurgu rengi ${color}`}
-              aria-pressed={design.accent === color}
-              style={{ background: color }}
-              onClick={() => onUpdate({ accent: color })}
-            >
-              {design.accent === color && <Check size={13} />}
-            </button>
-          ))}
-          <label
-            className={`swatch-custom ${
-              accentOptions.includes(design.accent) ? "" : "active"
-            }`}
-            title="Özel renk"
-          >
-            <input
-              type="color"
-              value={design.accent}
-              aria-label="Özel vurgu rengi"
-              onChange={(event) => onUpdate({ accent: event.target.value })}
-            />
-          </label>
-        </div>
-      </div>
-
-      <FormField label="Yazı boyutu">
-        <ChoiceGroup
-          value={design.fontSize}
-          options={[
-            { value: "small", label: "Küçük" },
-            { value: "normal", label: "Normal" },
-            { value: "large", label: "Büyük" },
-          ]}
-          onChange={(fontSize) => onUpdate({ fontSize })}
-        />
-      </FormField>
-      <FormField label="Soru aralığı">
-        {(() => {
-          const presets: Record<PaperDesign["spacing"], number> = {
-            compact: 6,
-            normal: 12,
-            relaxed: 20,
-          }
-          const currentGap = design.questionGap ?? presets[design.spacing]
-          return (
-            <>
-              <ChoiceGroup
-                value={design.spacing}
-                options={[
-                  { value: "compact", label: "Sıkı" },
-                  { value: "normal", label: "Normal" },
-                  { value: "relaxed", label: "Geniş" },
-                ]}
-                onChange={(spacing) =>
-                  onUpdate({ spacing, questionGap: presets[spacing] })
-                }
-              />
-              <label className="range-field margin-field" style={{ marginTop: 6 }}>
-                <span>İnce ayar</span>
+          <div className="design-group">
+            <span className="group-label">Vurgu rengi</span>
+            <div className="swatches">
+              {accentOptions.map((color) => (
+                <button
+                  className={design.accent === color ? "active" : ""}
+                  key={color}
+                  type="button"
+                  aria-label={`Vurgu rengi ${color}`}
+                  aria-pressed={design.accent === color}
+                  style={{ background: color }}
+                  onClick={() => onUpdate({ accent: color })}
+                >
+                  {design.accent === color && <Check size={13} />}
+                </button>
+              ))}
+              <label
+                className={`swatch-custom ${
+                  accentOptions.includes(design.accent) ? "" : "active"
+                }`}
+                title="Özel renk"
+              >
                 <input
-                  type="range"
-                  min={4}
-                  max={40}
-                  step={2}
-                  value={currentGap}
-                  onChange={(event) => {
-                    const gap = Number(event.target.value)
-                    const spacing: PaperDesign["spacing"] =
-                      gap <= 8 ? "compact" : gap <= 16 ? "normal" : "relaxed"
-                    onUpdate({ questionGap: gap, spacing })
-                  }}
+                  type="color"
+                  value={design.accent}
+                  aria-label="Özel vurgu rengi"
+                  onChange={(event) => onUpdate({ accent: event.target.value })}
                 />
-                <b>{currentGap} px</b>
               </label>
-            </>
-          )
-        })()}
-      </FormField>
-      <div className="form-row">
-        <FormField label="Sütun">
-          <ChoiceGroup
-            value={design.columns}
-            options={[
-              { value: 1, label: "Tek" },
-              { value: 2, label: "Çift" },
-            ]}
-            onChange={(columns) => onUpdate({ columns })}
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details className="inspector-accordion" open>
+        <summary>
+          <span>Sayfa ve sütun düzeni</span>
+          <ChevronDown size={15} />
+        </summary>
+        <div className="inspector-accordion-body">
+          <div className="form-row">
+            <FormField label="Sütun">
+              <ChoiceGroup
+                value={design.columns}
+                options={[
+                  { value: 1, label: "Tek" },
+                  { value: 2, label: "Çift" },
+                ]}
+                onChange={(columns) => onUpdate({ columns })}
+              />
+            </FormField>
+            <FormField label="Yazı boyutu">
+              <ChoiceGroup
+                value={design.fontSize}
+                options={[
+                  { value: "small", label: "Küçük" },
+                  { value: "normal", label: "Normal" },
+                  { value: "large", label: "Büyük" },
+                ]}
+                onChange={(fontSize) => onUpdate({ fontSize })}
+              />
+            </FormField>
+          </div>
+          <FormField label="Soru aralığı">
+            {(() => {
+              const presets: Record<PaperDesign["spacing"], number> = {
+                compact: 6,
+                normal: 12,
+                relaxed: 20,
+              }
+              const currentGap = design.questionGap ?? presets[design.spacing]
+              return (
+                <>
+                  <ChoiceGroup
+                    value={design.spacing}
+                    options={[
+                      { value: "compact", label: "Sıkı" },
+                      { value: "normal", label: "Normal" },
+                      { value: "relaxed", label: "Geniş" },
+                    ]}
+                    onChange={(spacing) =>
+                      onUpdate({ spacing, questionGap: presets[spacing] })
+                    }
+                  />
+                  <label className="range-field margin-field" style={{ marginTop: 6 }}>
+                    <span>İnce ayar</span>
+                    <input
+                      type="range"
+                      min={4}
+                      max={40}
+                      step={2}
+                      value={currentGap}
+                      onChange={(event) => {
+                        const gap = Number(event.target.value)
+                        const spacing: PaperDesign["spacing"] =
+                          gap <= 8 ? "compact" : gap <= 16 ? "normal" : "relaxed"
+                        onUpdate({ questionGap: gap, spacing })
+                      }}
+                    />
+                    <b>{currentGap} px</b>
+                  </label>
+                </>
+              )
+            })()}
+          </FormField>
+          <FormField label="Şıklar">
+            <ChoiceGroup
+              value={design.optionLayout}
+              options={[
+                { value: "grid", label: "Izgara" },
+                { value: "inline", label: "Yan yana" },
+                { value: "list", label: "Alt alta" },
+              ]}
+              onChange={(optionLayout) => onUpdate({ optionLayout })}
+            />
+          </FormField>
+          <label className="range-field margin-field">
+            <span>Kenar boşluğu</span>
+            <input
+              type="range"
+              min={8}
+              max={25}
+              value={design.margin}
+              onChange={(event) => onUpdate({ margin: Number(event.target.value) })}
+            />
+            <b>{design.margin} mm</b>
+          </label>
+          <div className="design-group">
+            <span className="group-label">Kitapçık türü</span>
+            <ChoiceGroup<PaperDesign["booklet"]>
+              value={design.booklet}
+              options={[
+                { value: "none", label: "Yok" },
+                { value: "A", label: "A" },
+                { value: "B", label: "B" },
+              ]}
+              onChange={(booklet) => onUpdate({ booklet })}
+            />
+          </div>
+        </div>
+      </details>
+
+      <details className="inspector-accordion">
+        <summary>
+          <span>Tipografi ve çerçeve</span>
+          <ChevronDown size={15} />
+        </summary>
+        <div className="inspector-accordion-body">
+          <FormField label="Yazı tipi">
+            <Dropdown<PaperDesign["fontFamily"]>
+              label="Yazı tipi"
+              value={design.fontFamily}
+              options={fontOptions.map((font) => ({
+                value: font.value,
+                label: font.label,
+                icon: <span className={`font-sample font-${font.value}`}>Aa</span>,
+              }))}
+              onChange={(fontFamily) => onUpdate({ fontFamily })}
+            />
+          </FormField>
+          <FormField label="Soru numarası">
+            <Dropdown<PaperDesign["numberStyle"]>
+              label="Soru numarası"
+              value={design.numberStyle}
+              options={[
+                { value: "plain", label: "Sade (1.)" },
+                { value: "paren", label: "Parantez (1))" },
+                { value: "underline", label: "Altı çizgili (1.)" },
+                { value: "circle", label: "Dolu daire" },
+                { value: "outlineCircle", label: "Çerçeveli daire" },
+                { value: "box", label: "Dolu kare" },
+                { value: "outlineBox", label: "Çerçeveli kare" },
+                { value: "pill", label: "Etiket (Soru 1)" },
+                { value: "ribbon", label: "Bayrak rozet" },
+              ]}
+              onChange={(numberStyle) => onUpdate({ numberStyle })}
+            />
+          </FormField>
+          <FormField label="Sayfa çerçevesi">
+            <Dropdown<PaperDesign["pageBorder"]>
+              label="Sayfa çerçevesi"
+              value={design.pageBorder}
+              options={[
+                { value: "none", label: "Yok (Çerçevesiz)" },
+                { value: "thin", label: "İnce çerçeve" },
+                { value: "double", label: "Çift çizgili" },
+                { value: "rounded", label: "Yuvarlak köşeli" },
+                { value: "dashed", label: "Kesikli çerçeve" },
+                { value: "corners", label: "Köşe çizgileri" },
+                { value: "topBottom", label: "Üst-alt şerit" },
+              ]}
+              onChange={(pageBorder) => onUpdate({ pageBorder })}
+            />
+          </FormField>
+          <FormField label="Kâğıt arka planı">
+            <Dropdown<NonNullable<PaperDesign["paperBackground"]>>
+              label="Kâğıt arka planı"
+              value={design.paperBackground ?? "white"}
+              options={[
+                { value: "white", label: "Düz beyaz" },
+                { value: "cream", label: "Krem / Fildişi" },
+                { value: "softTint", label: "Hafif vurgu tonu" },
+                { value: "grid", label: "Kareli defter" },
+                { value: "dots", label: "Noktalı defter" },
+                { value: "lined", label: "Çizgili defter" },
+              ]}
+              onChange={(paperBackground) => onUpdate({ paperBackground })}
+            />
+          </FormField>
+        </div>
+      </details>
+
+      <details className="inspector-accordion">
+        <summary>
+          <span>Kâğıt öğeleri, logo ve filigran</span>
+          <ChevronDown size={15} />
+        </summary>
+        <div className="inspector-accordion-body">
+          <div className="design-group toggles">
+            <span className="group-label">Kâğıt öğeleri</span>
+            <ToggleRow
+              title="Soru ayırıcı çizgiler"
+              description="Sorular arasında ince çizgi"
+              checked={design.dividers}
+              onChange={(dividers) => onUpdate({ dividers })}
+            />
+            <ToggleRow
+              title="Okul başlığı"
+              description="T.C., okul adı ve öğretim yılı"
+              checked={design.showSchoolHeader}
+              onChange={(showSchoolHeader) => onUpdate({ showSchoolHeader })}
+            />
+            <ToggleRow
+              title="Öğrenci bilgi kutusu"
+              description="Ad, sınıf, tarih ve süre alanı"
+              checked={design.showStudentBox}
+              onChange={(showStudentBox) => onUpdate({ showStudentBox })}
+            />
+            <ToggleRow
+              title="Soru puanları"
+              description="Her sorunun yanında puan"
+              checked={design.showPoints}
+              onChange={(showPoints) => onUpdate({ showPoints })}
+            />
+            <ToggleRow
+              title="Öğretmen imzası"
+              description="Son sayfada ad ve imza alanı"
+              checked={design.showSignature}
+              onChange={(showSignature) => onUpdate({ showSignature })}
+            />
+          </div>
+
+          <LogoWatermarkFields
+            design={design}
+            onUpdate={onUpdate}
+            onNotify={onNotify}
           />
-        </FormField>
-      </div>
-      <FormField label="Şıklar">
-        <ChoiceGroup
-          value={design.optionLayout}
-          options={[
-            { value: "grid", label: "Izgara" },
-            { value: "inline", label: "Yan yana" },
-            { value: "list", label: "Alt alta" },
-          ]}
-          onChange={(optionLayout) => onUpdate({ optionLayout })}
-        />
-      </FormField>
 
-      <FormField label="Yazı tipi">
-        <Dropdown<PaperDesign["fontFamily"]>
-          label="Yazı tipi"
-          value={design.fontFamily}
-          options={fontOptions.map((font) => ({
-            value: font.value,
-            label: font.label,
-            icon: <span className={`font-sample font-${font.value}`}>Aa</span>,
-          }))}
-          onChange={(fontFamily) => onUpdate({ fontFamily })}
-        />
-      </FormField>
-      <FormField label="Soru numarası">
-        <Dropdown<PaperDesign["numberStyle"]>
-          label="Soru numarası"
-          value={design.numberStyle}
-          options={[
-            { value: "plain", label: "Sade (1.)" },
-            { value: "paren", label: "Parantez (1))" },
-            { value: "underline", label: "Altı çizgili (1.)" },
-            { value: "circle", label: "Dolu daire" },
-            { value: "outlineCircle", label: "Çerçeveli daire" },
-            { value: "box", label: "Dolu kare" },
-            { value: "outlineBox", label: "Çerçeveli kare" },
-            { value: "pill", label: "Etiket (Soru 1)" },
-            { value: "ribbon", label: "Bayrak rozet" },
-          ]}
-          onChange={(numberStyle) => onUpdate({ numberStyle })}
-        />
-      </FormField>
-      <FormField label="Sayfa çerçevesi">
-        <Dropdown<PaperDesign["pageBorder"]>
-          label="Sayfa çerçevesi"
-          value={design.pageBorder}
-          options={[
-            { value: "none", label: "Yok (Çerçevesiz)" },
-            { value: "thin", label: "İnce çerçeve" },
-            { value: "double", label: "Çift çizgili" },
-            { value: "rounded", label: "Yuvarlak köşeli" },
-            { value: "dashed", label: "Kesikli çerçeve" },
-            { value: "corners", label: "Köşe çizgileri" },
-            { value: "topBottom", label: "Üst-alt şerit" },
-          ]}
-          onChange={(pageBorder) => onUpdate({ pageBorder })}
-        />
-      </FormField>
-
-      <FormField label="Kâğıt arka planı">
-        <Dropdown<NonNullable<PaperDesign["paperBackground"]>>
-          label="Kâğıt arka planı"
-          value={design.paperBackground ?? "white"}
-          options={[
-            { value: "white", label: "Düz beyaz" },
-            { value: "cream", label: "Krem / Fildişi" },
-            { value: "softTint", label: "Hafif vurgu tonu" },
-            { value: "grid", label: "Kareli defter" },
-            { value: "dots", label: "Noktalı defter" },
-            { value: "lined", label: "Çizgili defter" },
-          ]}
-          onChange={(paperBackground) => onUpdate({ paperBackground })}
-        />
-      </FormField>
-
-      <label className="range-field margin-field">
-        <span>Kenar boşluğu</span>
-        <input
-          type="range"
-          min={8}
-          max={25}
-          value={design.margin}
-          onChange={(event) => onUpdate({ margin: Number(event.target.value) })}
-        />
-        <b>{design.margin} mm</b>
-      </label>
-
-      <div className="design-group toggles">
-        <span className="group-label">Kâğıt öğeleri</span>
-        <ToggleRow
-          title="Soru ayırıcı çizgiler"
-          description="Sorular arasında ince çizgi"
-          checked={design.dividers}
-          onChange={(dividers) => onUpdate({ dividers })}
-        />
-        <ToggleRow
-          title="Okul başlığı"
-          description="T.C., okul adı ve öğretim yılı"
-          checked={design.showSchoolHeader}
-          onChange={(showSchoolHeader) => onUpdate({ showSchoolHeader })}
-        />
-        <ToggleRow
-          title="Öğrenci bilgi kutusu"
-          description="Ad, sınıf, tarih ve süre alanı"
-          checked={design.showStudentBox}
-          onChange={(showStudentBox) => onUpdate({ showStudentBox })}
-        />
-        <ToggleRow
-          title="Soru puanları"
-          description="Her sorunun yanında puan"
-          checked={design.showPoints}
-          onChange={(showPoints) => onUpdate({ showPoints })}
-        />
-        <ToggleRow
-          title="Öğretmen imzası"
-          description="Son sayfada ad ve imza alanı"
-          checked={design.showSignature}
-          onChange={(showSignature) => onUpdate({ showSignature })}
-        />
-      </div>
-
-      <div className="design-group">
-        <span className="group-label">Kitapçık türü</span>
-        <ChoiceGroup<PaperDesign["booklet"]>
-          value={design.booklet}
-          options={[
-            { value: "none", label: "Yok" },
-            { value: "A", label: "A" },
-            { value: "B", label: "B" },
-          ]}
-          onChange={(booklet) => onUpdate({ booklet })}
-        />
-      </div>
-
-      <LogoWatermarkFields
-        design={design}
-        onUpdate={onUpdate}
-        onNotify={onNotify}
-      />
-
-      <FormField label="Alt bilgi notu">
-        <input
-          value={design.footerNote}
-          onChange={(event) => onUpdate({ footerNote: event.target.value })}
-        />
-      </FormField>
+          <FormField label="Alt bilgi notu">
+            <input
+              value={design.footerNote}
+              onChange={(event) => onUpdate({ footerNote: event.target.value })}
+            />
+          </FormField>
+        </div>
+      </details>
 
       <button className="reset-design-button" type="button" onClick={onReset}>
         Varsayılan tasarıma dön

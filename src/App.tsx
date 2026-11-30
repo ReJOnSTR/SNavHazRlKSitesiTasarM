@@ -26,6 +26,7 @@ import {
   Settings,
   Settings2,
   Sun,
+  Trash2,
   Undo2,
   UploadCloud,
   X,
@@ -148,6 +149,18 @@ export default function App() {
     user ? listUserBank(user.id) : [],
   )
   const [activeExamId, setActiveExamId] = useState<string | null>(null)
+  const [pendingDeleteExam, setPendingDeleteExam] = useState<StoredExam | null>(null)
+
+  useEffect(() => {
+    if (!pendingDeleteExam) return
+    const handleEsc = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setPendingDeleteExam(null)
+      }
+    }
+    window.addEventListener("keydown", handleEsc)
+    return () => window.removeEventListener("keydown", handleEsc)
+  }, [pendingDeleteExam])
 
   const [examMeta, setExamMeta] = useState<ExamMeta>(emptyExamMeta)
   const [questions, setQuestions] = useState<Question[]>([])
@@ -320,7 +333,7 @@ export default function App() {
     const copy = duplicateUserExam(user.id, id)
     if (!copy) return
     setExams((prev) => [copy, ...prev])
-    setToast("Sınav kopyalandı")
+    setToast("Belge kopyalandı")
   }
 
   const handleDeleteExam = (id: string) => {
@@ -333,7 +346,14 @@ export default function App() {
       setExamMeta(emptyExamMeta)
       setDesign(defaultDesign)
     }
-    setToast("Sınav silindi")
+    setToast("Belge silindi")
+  }
+
+  const requestDeleteExam = (id: string) => {
+    const target = exams.find((item) => item.id === id)
+    if (target) {
+      setPendingDeleteExam(target)
+    }
   }
 
   const handleCreateBankItem = (
@@ -1463,6 +1483,28 @@ export default function App() {
     )
   }
 
+  const renderExamCover = (exam: StoredExam, width: number) => (
+    <ExamPaper
+      examMeta={exam.examMeta}
+      questions={exam.questions}
+      selectedQuestionId={null}
+      totalPoints={exam.questions.reduce(
+        (s, q) => (isContentType(q.type) ? s : s + q.points),
+        0,
+      )}
+      showAnswerKey={false}
+      preview
+      maxPages={1}
+      thumbnailWidth={width}
+      design={exam.design}
+      onSelectQuestion={() => undefined}
+      onSelectExam={() => undefined}
+      onMove={() => undefined}
+      onDuplicate={() => undefined}
+      onDelete={() => undefined}
+    />
+  )
+
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${
@@ -1503,11 +1545,11 @@ export default function App() {
               view === "exams" || view === "editor" ? "active" : ""
             }`}
             type="button"
-            title="Sınavlarım"
+            title="Belgelerim"
             onClick={() => goTo("exams")}
           >
             <FileText size={19} />
-            <span>Sınavlarım</span>
+            <span>Belgelerim</span>
           </button>
           <button
             className={`nav-item ${view === "bank" ? "active" : ""}`}
@@ -1637,9 +1679,10 @@ export default function App() {
             onOpen={openExamById}
             onNew={startNewExam}
             onDuplicate={handleDuplicateExam}
-            onDelete={handleDeleteExam}
+            onDelete={requestDeleteExam}
             onPdf={openPdfInEditor}
             onNotify={notify}
+            renderCover={renderExamCover}
           />
         ) : view === "bank" ? (
           <BankPage
@@ -1715,10 +1758,16 @@ export default function App() {
                 </button>
                 <div className="title-area">
                   <div className="breadcrumb">
-                    Sınavlarım <span>/</span> Yeni sınav
+                    Belgelerim <span>/</span> {examMeta.title.trim() || "Yeni belge"}
+                    {activeExamId && (
+                      <span className="save-status-pill">
+                        <Check size={11} />
+                        Kaydedildi
+                      </span>
+                    )}
                   </div>
                   <input
-                    aria-label="Sınav adı"
+                    aria-label="Belge adı"
                     className="exam-title-input"
                     value={examMeta.title}
                     onChange={(event) =>
@@ -2018,6 +2067,9 @@ export default function App() {
                     onReorder={reorderQuestion}
                     onDuplicate={duplicateQuestion}
                     onDelete={removeQuestion}
+                    onQuickAddQuestion={() => addQuestion("multiple")}
+                    onQuickImportPdf={openPdfInEditor}
+                    onQuickOpenBank={() => goTo("bank")}
                   />
                 </div>
               </section>
@@ -2348,6 +2400,55 @@ export default function App() {
         onCreate={handleConfirmNewExam}
         renderPreview={renderTemplatePreview}
       />
+
+      {pendingDeleteExam && (
+        <div
+          className="modal-backdrop new-exam-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Belgeyi sil"
+          onClick={() => setPendingDeleteExam(null)}
+        >
+          <div
+            className="modal-card confirm-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="confirm-modal-head">
+              <span className="confirm-modal-icon">
+                <Trash2 size={18} />
+              </span>
+              <div>
+                <h2>Belgeyi sil</h2>
+                <p>
+                  <strong>
+                    “{pendingDeleteExam.examMeta.title || "İsimsiz belge"}”
+                  </strong>{" "}
+                  belgesini kalıcı olarak silmek istediğinize emin misiniz?
+                </p>
+              </div>
+            </div>
+            <div className="confirm-modal-actions">
+              <button
+                className="button button-secondary"
+                type="button"
+                onClick={() => setPendingDeleteExam(null)}
+              >
+                Vazgeç
+              </button>
+              <button
+                className="button button-danger"
+                type="button"
+                onClick={() => {
+                  handleDeleteExam(pendingDeleteExam.id)
+                  setPendingDeleteExam(null)
+                }}
+              >
+                Belgeyi sil
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {updateModalOpen && updateInfo?.status === "available" && (
         <div

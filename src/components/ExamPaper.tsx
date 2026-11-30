@@ -2,12 +2,15 @@ import {
   AlertTriangle,
   ArrowDown,
   ArrowUp,
+  BookOpen,
   Copy,
   FileText,
   GripVertical,
   Info,
   Lightbulb,
+  Plus,
   Trash2,
+  UploadCloud,
 } from "lucide-react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { MathText } from "../MathInput"
@@ -111,6 +114,9 @@ export type ExamPaperProps = {
   maxPages?: number
   zoomScale?: number
   thumbnailWidth?: number
+  onQuickAddQuestion?: () => void
+  onQuickImportPdf?: () => void
+  onQuickOpenBank?: () => void
 }
 
 export default function ExamPaper({
@@ -131,6 +137,9 @@ export default function ExamPaper({
   maxPages,
   zoomScale = 1,
   thumbnailWidth,
+  onQuickAddQuestion,
+  onQuickImportPdf,
+  onQuickOpenBank,
 }: ExamPaperProps) {
   const [draggedId, setDraggedId] = useState<number | null>(null)
   const [dragOverId, setDragOverId] = useState<number | null>(null)
@@ -1257,10 +1266,41 @@ export default function ExamPaper({
                     <div className="paper-questions">
                       <div className="paper-empty">
                         <FileText size={28} />
-                        <strong>Henüz soru eklenmedi</strong>
+                        <strong>Henüz soru veya içerik eklenmedi</strong>
                         <span>
-                          Sol panelden bir soru türü seçerek başlayın.
+                          Sol panelden bir öğe ekleyerek ya da aşağıdaki kısayollardan başlayın.
                         </span>
+                        {!preview &&
+                          (onQuickAddQuestion ||
+                            onQuickImportPdf ||
+                            onQuickOpenBank) && (
+                            <div className="paper-empty-actions">
+                              {onQuickAddQuestion && (
+                                <button
+                                  type="button"
+                                  onClick={onQuickAddQuestion}
+                                >
+                                  <Plus size={13} />
+                                  Soru ekle
+                                </button>
+                              )}
+                              {onQuickImportPdf && (
+                                <button
+                                  type="button"
+                                  onClick={onQuickImportPdf}
+                                >
+                                  <UploadCloud size={13} />
+                                  PDF'den kırp
+                                </button>
+                              )}
+                              {onQuickOpenBank && (
+                                <button type="button" onClick={onQuickOpenBank}>
+                                  <BookOpen size={13} />
+                                  Bankadan seç
+                                </button>
+                              )}
+                            </div>
+                          )}
                       </div>
                     </div>
                   )

@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { useMemo, useState } from "react"
 import { isContentType } from "../data/examDefaults"
+import { inferDocumentCategory } from "../pages/TemplatesPage"
 import { TopbarTitle, TopbarTools } from "../pages/PageHeader"
 import type { StoredExam, UserAccount } from "../services/db"
 
@@ -88,7 +89,7 @@ export default function HomeView({
           <input
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Sınavlarında ara"
+            placeholder="Belgelerinde ara"
             aria-label="Ara"
           />
         </label>
@@ -99,10 +100,10 @@ export default function HomeView({
         <section className="home-hero">
           <div>
             <p className="eyebrow">Hoş geldin, {user.name}</p>
-            <h1>Bugün hangi sınavı hazırlıyoruz?</h1>
+            <h1>Bugün hangi belgeyi hazırlıyoruz?</h1>
             <p>
-              Sorularını ekle, kâğıt tasarımını seç ve dakikalar içinde
-              yazdırmaya hazır bir sınav oluştur.
+              Sorularını ekle, şablonunu seç ve dakikalar içinde yazdırmaya
+              hazır bir belge oluştur.
             </p>
             <div className="hero-actions">
               <button
@@ -152,7 +153,7 @@ export default function HomeView({
           <section className="home-card recent-card">
             <div className="home-card-header">
               <div className="home-card-title-row">
-                <h2>Son sınavlar</h2>
+                <h2>Son belgeler</h2>
                 {exams.length > 0 && (
                   <div className="home-status-pills" role="tablist">
                     {(["Tümü", "Taslak", "Hazır", "Yazdırıldı"] as const).map(
@@ -181,12 +182,12 @@ export default function HomeView({
                 <FileText size={24} />
                 <strong>
                   {exams.length === 0
-                    ? "Henüz sınavın yok"
-                    : "Eşleşen sınav bulunamadı"}
+                    ? "Henüz belgen yok"
+                    : "Eşleşen belge bulunamadı"}
                 </strong>
                 <span>
                   {exams.length === 0
-                    ? "İlk sınavını oluşturarak başla."
+                    ? "İlk belgeni oluşturarak başla."
                     : "Arama veya durum filtresini temizleyebilirsin."}
                 </span>
               </div>
@@ -200,6 +201,7 @@ export default function HomeView({
                     (s, q) => (isContentType(q.type) ? s : s + q.points),
                     0,
                   )
+                  const docType = inferDocumentCategory(undefined, exam.design)
                   const subParts = [
                     exam.examMeta.subject?.trim(),
                     exam.examMeta.grade?.trim(),
@@ -221,7 +223,7 @@ export default function HomeView({
                           <FileText size={16} />
                         </span>
                         <span className="recent-text">
-                          <strong>{exam.examMeta.title || "İsimsiz sınav"}</strong>
+                          <strong>{exam.examMeta.title || "İsimsiz belge"}</strong>
                           <small>
                             {subParts.length > 0
                               ? `${subParts.join(" · ")} · `
@@ -236,6 +238,7 @@ export default function HomeView({
                             ) : null}
                           </small>
                         </span>
+                        <span className="doc-type-badge">{docType}</span>
                         <span className={`status status-${exam.status}`}>
                           {exam.status}
                         </span>
@@ -257,7 +260,7 @@ export default function HomeView({
               <div className="stats">
                 <div>
                   <strong>{exams.length}</strong>
-                  <span>Kayıtlı sınav</span>
+                  <span>Kayıtlı belge</span>
                 </div>
                 <div>
                   <strong>{bankCount}</strong>

@@ -11461,6 +11461,13 @@ body {
       #cbd5e1 21px 22px);
 }
 
+.exam-paper.two-columns .question-solution-space.space-lines,
+.exam-paper.size-small .question-solution-space.space-lines {
+  background: repeating-linear-gradient(to bottom,
+      transparent 0 15px,
+      #cbd5e1 15px 16px);
+}
+
 .question-solution-space.space-grid {
   border: 1px solid #cbd5e1;
   background-color: #ffffff;
@@ -13333,6 +13340,7 @@ body {
   .settings-update-actions {
     flex-direction: column;
   }
+
   .settings-update-actions a,
   .update-modal-right,
   .update-modal-right a,
@@ -13340,6 +13348,7 @@ body {
     width: 100%;
     justify-content: center;
   }
+
   .update-modal-actions {
     flex-direction: column-reverse;
     align-items: stretch;
@@ -13400,12 +13409,9 @@ body {
 
 .exam-paper.template-lecture.two-columns .paper-questions {
   column-gap: 22px;
-  background: repeating-linear-gradient(
-      to bottom,
+  background: repeating-linear-gradient(to bottom,
       color-mix(in srgb, var(--paper-accent, #7e74b5) 60%, #cbd5e1) 0 4px,
-      transparent 4px 8px
-    )
-    center / 2.5px 100% no-repeat;
+      transparent 4px 8px) center / 2.5px 100% no-repeat;
 }
 
 .template-lecture .text-block {
@@ -13575,9 +13581,9 @@ body {
 }
 
 .exam-paper.template-academic .academic-center,
-.exam-paper.template-elegant .elegant-brand > div,
-.exam-paper.template-bold .bold-banner > div,
-.exam-paper.template-playful .playful-card > div,
+.exam-paper.template-elegant .elegant-brand>div,
+.exam-paper.template-bold .bold-banner>div,
+.exam-paper.template-playful .playful-card>div,
 .exam-paper.template-stem .stem-main,
 .exam-paper.template-literature .literature-titles,
 .exam-paper.template-workbook .workbook-header-left,
@@ -13635,7 +13641,7 @@ body {
   box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
-.home-exam-list li + li {
+.home-exam-list li+li {
   border-top: 1px solid var(--line);
 }
 
@@ -13686,6 +13692,7 @@ body {
   .home-exam-row {
     grid-template-columns: auto 1fr auto !important;
   }
+
   .home-exam-row .recent-date,
   .home-exam-row .recent-arrow {
     display: none;
@@ -13697,7 +13704,7 @@ body {
   position: relative;
 }
 
-.workspace > .toast {
+.workspace>.toast {
   position: absolute;
   left: 50%;
   bottom: 23px;
@@ -13706,7 +13713,7 @@ body {
 }
 
 @media (max-width: 960px) {
-  .workspace > .toast {
+  .workspace>.toast {
     bottom: 72px;
   }
 }
@@ -13724,6 +13731,7 @@ body {
   from {
     opacity: 0;
   }
+
   to {
     opacity: 1;
   }
@@ -13734,6 +13742,7 @@ body {
     opacity: 0;
     transform: translateY(16px) scale(0.965);
   }
+
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -13834,13 +13843,13 @@ body {
   gap: 6px;
 }
 
-.new-exam-name-field > span {
+.new-exam-name-field>span {
   font-size: 12px;
   font-weight: 700;
   color: var(--ink);
 }
 
-.new-exam-name-field > span b {
+.new-exam-name-field>span b {
   color: var(--danger);
 }
 
@@ -14563,6 +14572,278 @@ body {
 
 @media (max-width: 900px) {
   .tpl-preview-switcher {
+    display: none;
+  }
+}
+
+/* Comprehensive UI/UX upgrades: Belge badges, A4 covers, accordion inspector, confirm dialog, math bank */
+.doc-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+  white-space: nowrap;
+}
+
+.save-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+
+.exams-toolbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.exam-card-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.exam-thumb.has-cover {
+  height: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px 12px 10px;
+  margin: 0;
+  background: color-mix(in srgb, var(--tile-accent, var(--accent)) 7%, var(--canvas));
+  border-bottom: 1px solid var(--line);
+}
+
+.exam-cover-sheet {
+  width: 132px;
+  height: 186px;
+  flex: 0 0 132px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(23, 35, 31, 0.14);
+  pointer-events: none;
+  transition: transform 180ms ease;
+}
+
+.exam-cover-sheet .exam-paper {
+  box-shadow: none;
+  margin: 0;
+}
+
+.exam-card:hover .exam-cover-sheet {
+  transform: translateY(-3px);
+}
+
+.exam-list .exam-thumb.has-cover {
+  width: 64px;
+  height: 82px;
+  padding: 8px;
+  margin: 8px 0 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+
+.exam-list .exam-cover-sheet {
+  width: 46px;
+  height: 65px;
+  flex: 0 0 46px;
+  border-radius: 2px;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+
+[data-theme="dark"] .exam-thumb.has-cover {
+  background: color-mix(in srgb, var(--tile-accent, var(--accent)) 8%, #1c2320);
+}
+
+[data-theme="dark"] .exam-cover-sheet {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+
+/* DesignInspector Accordion Groups */
+.inspector-accordion {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.inspector-accordion > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  background: var(--canvas);
+  user-select: none;
+}
+
+.inspector-accordion > summary::-webkit-details-marker {
+  display: none;
+}
+
+.inspector-accordion > summary svg {
+  color: var(--muted);
+  transition: transform 0.16s ease;
+  flex-shrink: 0;
+}
+
+.inspector-accordion[open] > summary svg {
+  transform: rotate(180deg);
+}
+
+.inspector-accordion[open] > summary {
+  border-bottom: 1px solid var(--line);
+}
+
+.inspector-accordion-body {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Empty paper quick-start actions */
+.paper-empty-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.paper-empty-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 9px;
+  border: 1px solid #d5dbd7;
+  background: #ffffff;
+  color: #17231f;
+  font-size: 11px;
+  font-weight: 600;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.paper-empty-actions button:hover {
+  border-color: var(--accent);
+  color: var(--accent-dark);
+  background: var(--accent-soft);
+}
+
+/* Question bank math preview & image thumbnail */
+.bank-live-preview {
+  margin-top: 6px;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+  font-size: 12.5px;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bank-live-preview > span {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.bank-item-thumb {
+  max-width: 240px;
+  max-height: 110px;
+  object-fit: contain;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  margin-top: 4px;
+}
+
+/* Custom Delete Confirmation Modal */
+.confirm-modal {
+  width: min(440px, 92vw);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: new-exam-window-in 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.confirm-modal-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.confirm-modal-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 14%, var(--surface));
+  color: var(--danger);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.confirm-modal-head h2 {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.confirm-modal-head p {
+  margin: 5px 0 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.confirm-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.button-danger {
+  color: #ffffff;
+  background: var(--danger);
+  border: 1px solid var(--danger);
+}
+
+.button-danger:hover {
+  filter: brightness(0.92);
+}
+
+@media (max-width: 720px) {
+  .save-status-pill {
     display: none;
   }
 }
