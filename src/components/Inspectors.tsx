@@ -803,11 +803,11 @@ export function ExamInspector({
         <FormField label="Süre">
           <div className="suffix-input">
             <input
-              min="1"
+              min="0"
               type="number"
               value={examMeta.duration}
               onChange={(event) =>
-                onUpdate({ duration: Number(event.target.value) })
+                onUpdate({ duration: Math.max(0, Number(event.target.value) || 0) })
               }
             />
             <span>dk.</span>
@@ -883,6 +883,85 @@ export function ExamInspector({
           onChange={(event) => onUpdate({ teacher: event.target.value })}
         />
       </FormField>
+
+      <div className="design-group">
+        <span className="group-label">Başlık &amp; Yönerge Özelleştirme</span>
+        <FormField label="Kâğıt ana başlığı">
+          <input
+            value={examMeta.headerTitle ?? ""}
+            placeholder={
+              examMeta.subject ? `Otomatik: ${examMeta.subject} Dersi` : "Özel başlık"
+            }
+            onChange={(event) =>
+              onUpdate({
+                headerTitle:
+                  event.target.value === "" && examMeta.headerTitle === undefined
+                    ? undefined
+                    : event.target.value,
+              })
+            }
+          />
+        </FormField>
+        <FormField label="Kâğıt alt başlığı">
+          <input
+            value={examMeta.headerSubtitle ?? ""}
+            placeholder="Otomatik: Konu · Dönem Yazılı"
+            onChange={(event) => onUpdate({ headerSubtitle: event.target.value })}
+          />
+        </FormField>
+        <FormField label="Kurum / bakanlık satırı">
+          <input
+            value={examMeta.institutionLabel ?? "T.C. Millî Eğitim Bakanlığı"}
+            placeholder="Boş bırakırsanız gizlenir"
+            onChange={(event) => onUpdate({ institutionLabel: event.target.value })}
+          />
+        </FormField>
+        <FormField label="Üst rozet / etiket">
+          <input
+            value={examMeta.headerBadge ?? ""}
+            placeholder="Örn. ÇALIŞMA FASİKÜLÜ, DENEME"
+            onChange={(event) => onUpdate({ headerBadge: event.target.value })}
+          />
+        </FormField>
+        <FormField label="Yönerge / açıklama metni">
+          <textarea
+            rows={2}
+            value={examMeta.instructionText ?? ""}
+            placeholder="Şablon varsayılanı (gizlemek için alttan kapatın)"
+            onChange={(event) => onUpdate({ instructionText: event.target.value })}
+          />
+        </FormField>
+        <ToggleRow
+          title="Dönem / yazılı bilgisini göster"
+          description="Başlıkta 1. Dönem 1. Yazılı ibaresini göster"
+          checked={examMeta.showExamPeriod !== false}
+          onChange={(showExamPeriod) => onUpdate({ showExamPeriod })}
+        />
+        <ToggleRow
+          title="Süreyi göster"
+          description="Başlıkta sınav süresini (dk) göster"
+          checked={examMeta.showDuration !== false}
+          onChange={(showDuration) => onUpdate({ showDuration })}
+        />
+        <ToggleRow
+          title="Tarihi göster"
+          description="Başlıkta sınav tarihini göster"
+          checked={examMeta.showDate !== false}
+          onChange={(showDate) => onUpdate({ showDate })}
+        />
+        <ToggleRow
+          title="Puan / soru sayısını göster"
+          description="Başlıkta toplam puan ve soru sayısını göster"
+          checked={examMeta.showPoints !== false}
+          onChange={(showPoints) => onUpdate({ showPoints })}
+        />
+        <ToggleRow
+          title="Yönerge metnini göster"
+          description="Başlık altındaki açıklama / yönerge satırını göster"
+          checked={examMeta.showInstruction !== false}
+          onChange={(showInstruction) => onUpdate({ showInstruction })}
+        />
+      </div>
 
       <div className="design-group">
         <span className="group-label">Kitapçık &amp; Karıştırma</span>

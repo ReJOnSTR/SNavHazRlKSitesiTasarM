@@ -81,6 +81,17 @@ export type ExamMeta = {
   teacher: string
   /** Optional target total points (e.g. 100) for point tracking */
   targetPoints?: number
+  /** Dynamic header overrides & visibility flags */
+  institutionLabel?: string
+  headerTitle?: string
+  headerSubtitle?: string
+  headerBadge?: string
+  instructionText?: string
+  showInstruction?: boolean
+  showDuration?: boolean
+  showDate?: boolean
+  showPoints?: boolean
+  showExamPeriod?: boolean
 }
 
 export type PaperPage = { cols: number[][] }

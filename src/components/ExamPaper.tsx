@@ -186,8 +186,23 @@ export default function ExamPaper({
     </span>
   )
   const logoCell = hasLogo ? crest : null
-  const yearLabel = examMeta.academicYear?.trim() || "2024–2025"
-  const examLabel = `${examMeta.term ?? "2"}. Dönem ${examMeta.examNo ?? "1"}. Yazılı`
+  const hasDuration = examMeta.showDuration !== false && examMeta.duration > 0
+  const hasDate = examMeta.showDate !== false && Boolean(examMeta.date?.trim())
+  const hasGrade = Boolean(examMeta.grade?.trim())
+  const hasPoints = examMeta.showPoints !== false
+  const hasSchool = design.showSchoolHeader && Boolean(examMeta.school?.trim())
+  const yearLabel = examMeta.academicYear?.trim() || ""
+  const schoolLine = [hasSchool ? examMeta.school.trim() : "", yearLabel]
+    .filter(Boolean)
+    .join(" · ")
+  const institutionText =
+    examMeta.institutionLabel !== undefined
+      ? examMeta.institutionLabel.trim()
+      : "T.C. Millî Eğitim Bakanlığı"
+  const examLabel =
+    examMeta.showExamPeriod !== false
+      ? `${examMeta.term ?? "2"}. Dönem ${examMeta.examNo ?? "1"}. Yazılı`
+      : ""
   const bookletBadge =
     design.booklet && design.booklet !== "none" ? (
       <span className="booklet-badge">
@@ -205,14 +220,26 @@ export default function ExamPaper({
         <span>Sınıf / No</span>
         <i />
       </label>
-      <label className="d-score">
-        <span>Puan</span>
-        <i />
-      </label>
+      {hasPoints && (
+        <label className="d-score">
+          <span>Puan</span>
+          <i />
+        </label>
+      )}
     </div>
   )
-  const examTitle = `${examMeta.subject} Dersi`
-  const examSubtitle = `${examMeta.topic} · ${examLabel}`
+  const examTitle =
+    examMeta.headerTitle !== undefined
+      ? examMeta.headerTitle.trim()
+      : examMeta.subject?.trim()
+        ? `${examMeta.subject} Dersi`
+        : examMeta.title?.trim() || ""
+  const examSubtitle =
+    examMeta.headerSubtitle !== undefined
+      ? examMeta.headerSubtitle.trim()
+      : [examMeta.topic?.trim(), examLabel].filter(Boolean).join(" · ")
+  const customBadge =
+    examMeta.headerBadge !== undefined ? examMeta.headerBadge.trim() : undefined
 
   const watermark =
     design.watermark === "none" ? null : (
@@ -238,23 +265,21 @@ export default function ExamPaper({
             <div className="elegant-brand">
               {crest}
               <div>
-                {design.showSchoolHeader && (
-                  <span className="d-school">
-                    {examMeta.school} · {yearLabel}
-                  </span>
-                )}
-                <h1>{examTitle}</h1>
-                <p className="d-sub">{examSubtitle}</p>
+                {schoolLine && <span className="d-school">{schoolLine}</span>}
+                {examTitle && <h1>{examTitle}</h1>}
+                {examSubtitle && <p className="d-sub">{examSubtitle}</p>}
               </div>
             </div>
             <div className="elegant-right">
               {bookletBadge}
-              <div className="elegant-facts">
-                <span>{examMeta.grade || "—"}</span>
-                <span>{examMeta.duration} dk</span>
-                <b>{totalPoints} p</b>
-              </div>
-              <small>{examMeta.date}</small>
+              {(hasGrade || hasDuration || hasPoints) && (
+                <div className="elegant-facts">
+                  {hasGrade && <span>{examMeta.grade}</span>}
+                  {hasDuration && <span>{examMeta.duration} dk</span>}
+                  {hasPoints && <b>{totalPoints} p</b>}
+                </div>
+              )}
+              {hasDate && <small>{examMeta.date}</small>}
             </div>
           </div>
           {design.showStudentBox && studentFields}
@@ -264,34 +289,38 @@ export default function ExamPaper({
           <div className="bold-banner">
             {crest}
             <div>
-              {design.showSchoolHeader && (
-                <span className="d-school">
-                  {examMeta.school} · {yearLabel}
-                </span>
-              )}
-              <h1>{examTitle}</h1>
-              <p className="d-sub">{examSubtitle}</p>
+              {schoolLine && <span className="d-school">{schoolLine}</span>}
+              {examTitle && <h1>{examTitle}</h1>}
+              {examSubtitle && <p className="d-sub">{examSubtitle}</p>}
             </div>
-            <dl>
-              <div>
-                <dt>Sınıf</dt>
-                <dd>{examMeta.grade}</dd>
-              </div>
-              <div>
-                <dt>Süre</dt>
-                <dd>{examMeta.duration} dk</dd>
-              </div>
-              <div>
-                <dt>Toplam</dt>
-                <dd>{totalPoints} p</dd>
-              </div>
-              {bookletBadge && (
-                <div className="bold-booklet">
-                  <dt>Kitapçık</dt>
-                  <dd>{design.booklet}</dd>
-                </div>
-              )}
-            </dl>
+            {(hasGrade || hasDuration || hasPoints || bookletBadge) && (
+              <dl>
+                {hasGrade && (
+                  <div>
+                    <dt>Sınıf</dt>
+                    <dd>{examMeta.grade}</dd>
+                  </div>
+                )}
+                {hasDuration && (
+                  <div>
+                    <dt>Süre</dt>
+                    <dd>{examMeta.duration} dk</dd>
+                  </div>
+                )}
+                {hasPoints && (
+                  <div>
+                    <dt>Toplam</dt>
+                    <dd>{totalPoints} p</dd>
+                  </div>
+                )}
+                {bookletBadge && (
+                  <div className="bold-booklet">
+                    <dt>Kitapçık</dt>
+                    <dd>{design.booklet}</dd>
+                  </div>
+                )}
+              </dl>
+            )}
           </div>
           {design.showStudentBox && studentFields}
         </div>
@@ -300,13 +329,17 @@ export default function ExamPaper({
           <div className="playful-card">
             {crest}
             <div>
-              {design.showSchoolHeader && (
-                <span className="d-school">{examMeta.school}</span>
+              {hasSchool && <span className="d-school">{examMeta.school}</span>}
+              <h1>{examMeta.topic || examTitle}</h1>
+              {[examMeta.subject, hasGrade ? examMeta.grade : "", hasDate ? examMeta.date : ""]
+                .filter(Boolean)
+                .join(" · ") && (
+                <p className="d-sub">
+                  {[examMeta.subject, hasGrade ? examMeta.grade : "", hasDate ? examMeta.date : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               )}
-              <h1>{examMeta.topic}</h1>
-              <p className="d-sub">
-                {examMeta.subject} · {examMeta.grade} · {examMeta.date}
-              </p>
             </div>
             {bookletBadge}
             <span className="playful-dots" aria-hidden="true">
@@ -324,37 +357,47 @@ export default function ExamPaper({
             <div className="academic-center">
               {design.showSchoolHeader && (
                 <>
-                  <span className="d-school-top">
-                    T.C. Millî Eğitim Bakanlığı · {yearLabel}
-                  </span>
-                  <span className="d-school">{examMeta.school}</span>
+                  {(institutionText || yearLabel) && (
+                    <span className="d-school-top">
+                      {[institutionText, yearLabel].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                  {hasSchool && <span className="d-school">{examMeta.school}</span>}
                 </>
               )}
-              <h1>{examTitle}</h1>
-              <p className="d-sub">{examSubtitle}</p>
+              {examTitle && <h1>{examTitle}</h1>}
+              {examSubtitle && <p className="d-sub">{examSubtitle}</p>}
             </div>
-            <table className="academic-info">
-              <tbody>
-                <tr>
-                  <th>Tarih</th>
-                  <td>{examMeta.date}</td>
-                </tr>
-                <tr>
-                  <th>Süre</th>
-                  <td>{examMeta.duration} dk</td>
-                </tr>
-                <tr>
-                  <th>Sınıf</th>
-                  <td>{examMeta.grade}</td>
-                </tr>
-                {bookletBadge && (
-                  <tr>
-                    <th>Kitapçık</th>
-                    <td>{design.booklet}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
+            {(hasDate || hasDuration || hasGrade || bookletBadge) && (
+              <table className="academic-info">
+                <tbody>
+                  {hasDate && (
+                    <tr>
+                      <th>Tarih</th>
+                      <td>{examMeta.date}</td>
+                    </tr>
+                  )}
+                  {hasDuration && (
+                    <tr>
+                      <th>Süre</th>
+                      <td>{examMeta.duration} dk</td>
+                    </tr>
+                  )}
+                  {hasGrade && (
+                    <tr>
+                      <th>Sınıf</th>
+                      <td>{examMeta.grade}</td>
+                    </tr>
+                  )}
+                  {bookletBadge && (
+                    <tr>
+                      <th>Kitapçık</th>
+                      <td>{design.booklet}</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            )}
           </div>
           {design.showStudentBox && studentFields}
         </div>
@@ -367,22 +410,31 @@ export default function ExamPaper({
             <div className="meb-title">
               {design.showSchoolHeader && (
                 <>
-                  <span className="meb-year">
-                    {yearLabel} Eğitim-Öğretim Yılı
-                  </span>
-                  <span className="meb-school">
-                    {examMeta.school.toLocaleUpperCase("tr")}
-                  </span>
+                  {yearLabel && (
+                    <span className="meb-year">
+                      {yearLabel} Eğitim-Öğretim Yılı
+                    </span>
+                  )}
+                  {hasSchool && (
+                    <span className="meb-school">
+                      {examMeta.school.toLocaleUpperCase("tr")}
+                    </span>
+                  )}
                 </>
               )}
-              <strong>
-                {gradeLevel && `${gradeLevel}. Sınıf `}
-                {examMeta.subject} Dersi
-              </strong>
-              <span className="meb-exam">
-                {examLabel} Sınavı
-                <i>{examMeta.topic}</i>
-              </span>
+              {(hasGrade || examMeta.subject || examTitle) && (
+                <strong>
+                  {examMeta.headerTitle !== undefined
+                    ? examTitle
+                    : `${gradeLevel ? `${gradeLevel}. Sınıf ` : ""}${examMeta.subject ? `${examMeta.subject} Dersi` : ""}`.trim()}
+                </strong>
+              )}
+              {(examLabel || examMeta.topic) && (
+                <span className="meb-exam">
+                  {examLabel ? `${examLabel} Sınavı` : ""}
+                  {examMeta.topic && <i>{examMeta.topic}</i>}
+                </span>
+              )}
             </div>
             <div className="meb-side end">{bookletBadge}</div>
           </div>
@@ -394,46 +446,56 @@ export default function ExamPaper({
                   <td />
                   <th>Numarası</th>
                   <td className="narrow" />
-                  <td className="score-cell" rowSpan={2}>
-                    <span>Puan</span>
-                  </td>
+                  {hasPoints && (
+                    <td className="score-cell" rowSpan={2}>
+                      <span>Puan</span>
+                    </td>
+                  )}
                 </tr>
                 <tr>
                   <th>Sınıfı</th>
-                  <td>{examMeta.grade}</td>
+                  <td>{hasGrade ? examMeta.grade : ""}</td>
                   <th>Tarih</th>
                   <td className="narrow">
-                    {examMeta.date} · {examMeta.duration} dk
+                    {[hasDate ? examMeta.date : "", hasDuration ? `${examMeta.duration} dk` : ""]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </td>
                 </tr>
               </tbody>
             </table>
           )}
-          <p className="meb-instruction">
-            Soruların puan değerleri yanlarında belirtilmiştir. Cevaplarınızı
-            sorunun altındaki boşluğa okunaklı biçimde yazınız.
-          </p>
+          {examMeta.showInstruction !== false &&
+            (examMeta.instructionText !== undefined
+              ? examMeta.instructionText.trim()
+              : "Soruların puan değerleri yanlarında belirtilmiştir. Cevaplarınızı sorunun altındaki boşluğa okunaklı biçimde yazınız.") && (
+              <p className="meb-instruction">
+                {examMeta.instructionText !== undefined
+                  ? examMeta.instructionText.trim()
+                  : "Soruların puan değerleri yanlarında belirtilmiştir. Cevaplarınızı sorunun altındaki boşluğa okunaklı biçimde yazınız."}
+              </p>
+            )}
         </div>
       ) : design.template === "lgs" ? (
         <div className="lgs-head">
           <div className="lgs-band">
             <span className="lgs-logo">{logoCell}</span>
             <span className="lgs-meta">
-              <b>{examMeta.grade}</b>
-              {examMeta.date}
+              {hasGrade && <b>{examMeta.grade}</b>}
+              {hasDate ? examMeta.date : ""}
             </span>
-            <strong>{examMeta.subject.toLocaleUpperCase("tr")}</strong>
+            <strong>{(examMeta.subject || examTitle).toLocaleUpperCase("tr")}</strong>
             <span className="lgs-meta end">
-              <b>{questionItems.length} soru</b>
-              {examMeta.duration} dakika
+              {hasPoints && <b>{questionItems.length} soru</b>}
+              {hasDuration ? `${examMeta.duration} dakika` : ""}
             </span>
             <span className="lgs-booklet">{bookletBadge}</span>
           </div>
-          {design.showSchoolHeader && (
+          {(hasSchool || examMeta.topic || examLabel) && (
             <p className="lgs-school">
-              <span>{examMeta.school}</span>
-              <span>{examMeta.topic}</span>
-              <span>{examLabel}</span>
+              {hasSchool && <span>{examMeta.school}</span>}
+              {examMeta.topic && <span>{examMeta.topic}</span>}
+              {examLabel && <span>{examLabel}</span>}
             </p>
           )}
           {design.showStudentBox && (
@@ -444,29 +506,53 @@ export default function ExamPaper({
               <i />
             </div>
           )}
-          <p className="lgs-instr">
-            <b>Açıklama</b>
-            Bu testte {questionItems.length} soru vardır. Cevaplarınızı cevap
-            kâğıdındaki ilgili alana işaretleyiniz.
-          </p>
+          {examMeta.showInstruction !== false &&
+            (examMeta.instructionText !== undefined
+              ? examMeta.instructionText.trim()
+              : `Bu testte ${questionItems.length} soru vardır. Cevaplarınızı cevap kâğıdındaki ilgili alana işaretleyiniz.`) && (
+              <p className="lgs-instr">
+                <b>Açıklama</b>
+                {examMeta.instructionText !== undefined
+                  ? examMeta.instructionText.trim()
+                  : `Bu testte ${questionItems.length} soru vardır. Cevaplarınızı cevap kâğıdındaki ilgili alana işaretleyiniz.`}
+              </p>
+            )}
         </div>
       ) : design.template === "tyt" ? (
         <div className="d-head tyt-head">
           <div className="tyt-ribbon-bar">
             {logoCell}
-            <span className="tyt-ribbon">
-              {design.booklet !== "none" ? `KİTAPÇIK ${design.booklet}` : "DENEME"}
-            </span>
+            {(customBadge !== undefined
+              ? customBadge
+              : design.booklet !== "none"
+                ? `KİTAPÇIK ${design.booklet}`
+                : "DENEME") && (
+              <span className="tyt-ribbon">
+                {customBadge !== undefined
+                  ? customBadge
+                  : design.booklet !== "none"
+                    ? `KİTAPÇIK ${design.booklet}`
+                    : "DENEME"}
+              </span>
+            )}
             <span className="tyt-ribbon-topic">{examMeta.topic || examTitle}</span>
             <span className="tyt-ribbon-meta">
-              {examMeta.grade} · {questionItems.length} Soru · {examMeta.duration} dk
+              {[
+                hasGrade ? examMeta.grade : "",
+                hasPoints ? `${questionItems.length} Soru` : "",
+                hasDuration ? `${examMeta.duration} dk` : "",
+              ]
+                .filter(Boolean)
+                .join(" · ")}
             </span>
           </div>
-          {design.showSchoolHeader && (
+          {(hasSchool || examMeta.subject || hasDate) && (
             <div className="tyt-subbar">
-              <span>{examMeta.school}</span>
-              <strong>{examMeta.subject.toLocaleUpperCase("tr")} TESTİ</strong>
-              <span>{examMeta.date}</span>
+              <span>{hasSchool ? examMeta.school : ""}</span>
+              <strong>
+                {examMeta.subject ? `${examMeta.subject.toLocaleUpperCase("tr")} TESTİ` : examTitle}
+              </strong>
+              <span>{hasDate ? examMeta.date : ""}</span>
             </div>
           )}
           {design.showStudentBox && studentFields}
@@ -475,11 +561,19 @@ export default function ExamPaper({
         <div className="d-head quiz-head">
           <div className="quiz-top-strip">
             {logoCell}
-            <div className="quiz-brand-pill">
-              {design.showSchoolHeader && examMeta.school
+            {(customBadge !== undefined
+              ? customBadge
+              : hasSchool
                 ? examMeta.school.toLocaleUpperCase("tr")
-                : "TARAMA SINAVI"}
-            </div>
+                : "TARAMA SINAVI") && (
+              <div className="quiz-brand-pill">
+                {customBadge !== undefined
+                  ? customBadge
+                  : hasSchool
+                    ? examMeta.school.toLocaleUpperCase("tr")
+                    : "TARAMA SINAVI"}
+              </div>
+            )}
             <div className="quiz-segments" aria-hidden="true">
               <i />
               <i />
@@ -487,13 +581,19 @@ export default function ExamPaper({
               <i />
             </div>
           </div>
-          <div className="quiz-center-ribbon">
-            <span>{examMeta.subject.toLocaleUpperCase("tr")} · {examMeta.topic || "DEĞERLENDİRME"}</span>
-          </div>
+          {(examMeta.subject || examMeta.topic) && (
+            <div className="quiz-center-ribbon">
+              <span>
+                {[examMeta.subject?.toLocaleUpperCase("tr"), examMeta.topic?.trim()]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            </div>
+          )}
           <div className="quiz-meta-line">
-            <span>{examMeta.grade || "—"}</span>
-            <span>{examMeta.duration} dk</span>
-            <b>{totalPoints} puan</b>
+            {hasGrade && <span>{examMeta.grade}</span>}
+            {hasDuration && <span>{examMeta.duration} dk</span>}
+            {hasPoints && <b>{totalPoints} puan</b>}
             {bookletBadge}
           </div>
           {design.showStudentBox && studentFields}
@@ -503,20 +603,18 @@ export default function ExamPaper({
           <div className="stem-box">
             {crest}
             <div className="stem-main">
-              {design.showSchoolHeader && (
-                <span className="d-school">
-                  {examMeta.school} · {yearLabel}
-                </span>
-              )}
-              <h1>{examTitle}</h1>
-              <p className="d-sub">{examSubtitle}</p>
+              {schoolLine && <span className="d-school">{schoolLine}</span>}
+              {examTitle && <h1>{examTitle}</h1>}
+              {examSubtitle && <p className="d-sub">{examSubtitle}</p>}
             </div>
-            <div className="stem-meta">
-              {bookletBadge}
-              <span>Sınıf: {examMeta.grade || "—"}</span>
-              <span>Süre: {examMeta.duration} dk</span>
-              <span>Toplam: {totalPoints} p</span>
-            </div>
+            {(bookletBadge || hasGrade || hasDuration || hasPoints) && (
+              <div className="stem-meta">
+                {bookletBadge}
+                {hasGrade && <span>Sınıf: {examMeta.grade}</span>}
+                {hasDuration && <span>Süre: {examMeta.duration} dk</span>}
+                {hasPoints && <span>Toplam: {totalPoints} p</span>}
+              </div>
+            )}
           </div>
           {design.showStudentBox && studentFields}
         </div>
@@ -524,14 +622,16 @@ export default function ExamPaper({
         <div className="d-head workbook-head">
           <div className="workbook-header-row">
             <div className="workbook-header-left">
-              <span className="workbook-tag">ÇALIŞMA FASİKÜLÜ</span>
+              {(customBadge !== undefined ? customBadge : "ÇALIŞMA FASİKÜLÜ") && (
+                <span className="workbook-tag">
+                  {customBadge !== undefined ? customBadge : "ÇALIŞMA FASİKÜLÜ"}
+                </span>
+              )}
               <h1>{examMeta.topic || examTitle}</h1>
               <p>
-                {examMeta.subject}
-                {examMeta.grade ? ` · ${examMeta.grade}` : ""}
-                {design.showSchoolHeader && examMeta.school
-                  ? ` · ${examMeta.school}`
-                  : ""}
+                {[examMeta.subject, hasGrade ? examMeta.grade : "", hasSchool ? examMeta.school : ""]
+                  .filter(Boolean)
+                  .join(" · ")}
               </p>
             </div>
             <div className="workbook-side">
@@ -546,21 +646,23 @@ export default function ExamPaper({
           <div className="literature-top">
             {logoCell}
             <div className="literature-titles">
-              {design.showSchoolHeader && (
-                <span className="d-school">
-                  {examMeta.school} · {yearLabel}
-                </span>
-              )}
-              <h1>{examTitle}</h1>
-              <p className="d-sub">{examSubtitle}</p>
+              {schoolLine && <span className="d-school">{schoolLine}</span>}
+              {examTitle && <h1>{examTitle}</h1>}
+              {examSubtitle && <p className="d-sub">{examSubtitle}</p>}
             </div>
-            <div className="literature-meta">
-              {bookletBadge}
-              <span>{examMeta.grade || "—"}</span>
-              <span>
-                {examMeta.duration} dk · {totalPoints} p
-              </span>
-            </div>
+            {(bookletBadge || hasGrade || hasDuration || hasPoints) && (
+              <div className="literature-meta">
+                {bookletBadge}
+                {hasGrade && <span>{examMeta.grade}</span>}
+                {(hasDuration || hasPoints) && (
+                  <span>
+                    {[hasDuration ? `${examMeta.duration} dk` : "", hasPoints ? `${totalPoints} p` : ""]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           {design.showStudentBox && studentFields}
         </div>
@@ -575,10 +677,12 @@ export default function ExamPaper({
           </div>
           <div className="olympiad-split-bar">
             {logoCell}
-            <strong>{examMeta.subject}</strong>
+            <strong>{examMeta.subject || examTitle}</strong>
             <span>{examMeta.topic || examLabel}</span>
             <b>
-              {questionItems.length} Soru · {examMeta.duration} dk
+              {[hasPoints ? `${questionItems.length} Soru` : "", hasDuration ? `${examMeta.duration} dk` : ""]
+                .filter(Boolean)
+                .join(" · ")}
             </b>
           </div>
           {design.showStudentBox && studentFields}
@@ -587,15 +691,15 @@ export default function ExamPaper({
         <div className="min-head">
           <div className="min-top">
             <div className="min-titles">
-              {design.showSchoolHeader && (
-                <span className="min-school">
-                  {examMeta.school} · {yearLabel}
-                </span>
+              {schoolLine && <span className="min-school">{schoolLine}</span>}
+              <h1>{examMeta.subject || examTitle}</h1>
+              {(examMeta.topic || hasGrade) && (
+                <p>
+                  {[examMeta.topic, hasGrade ? examMeta.grade : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </p>
               )}
-              <h1>{examMeta.subject}</h1>
-              <p>
-                {examMeta.topic} · {examMeta.grade}
-              </p>
             </div>
             {(bookletBadge || logoCell) && (
               <div className="min-side">
@@ -610,16 +714,32 @@ export default function ExamPaper({
               <i />
               <span>Sınıf / No</span>
               <i className="short" />
-              <span>Tarih</span>
-              <b>{examMeta.date}</b>
+              {hasDate && (
+                <>
+                  <span>Tarih</span>
+                  <b>{examMeta.date}</b>
+                </>
+              )}
             </div>
           )}
-          <div className="min-note">
-            <span>Her soruyu dikkatlice okuyunuz.</span>
-            <strong>
-              {examMeta.duration} dakika · {totalPoints} puan
-            </strong>
-          </div>
+          {(examMeta.showInstruction !== false || hasDuration || hasPoints) && (
+            <div className="min-note">
+              <span>
+                {examMeta.showInstruction === false
+                  ? ""
+                  : examMeta.instructionText !== undefined
+                    ? examMeta.instructionText.trim()
+                    : "Her soruyu dikkatlice okuyunuz."}
+              </span>
+              {(hasDuration || hasPoints) && (
+                <strong>
+                  {[hasDuration ? `${examMeta.duration} dakika` : "", hasPoints ? `${totalPoints} puan` : ""]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </strong>
+              )}
+            </div>
+          )}
         </div>
       )}
     </button>
@@ -628,11 +748,12 @@ export default function ExamPaper({
   const runningHead = (
     <div className="paper-running-head">
       <span>
-        {examMeta.subject} · {examMeta.topic}
+        {[examMeta.subject, examMeta.topic].filter(Boolean).join(" · ")}
       </span>
       <span>
-        {examMeta.grade}
-        {bookletBadge && ` · Kitapçık ${design.booklet}`}
+        {[hasGrade ? examMeta.grade : "", bookletBadge ? `Kitapçık ${design.booklet}` : ""]
+          .filter(Boolean)
+          .join(" · ")}
       </span>
     </div>
   )
