@@ -60,7 +60,10 @@ import {
 } from "./data/examDefaults"
 import BankPage, { type BankDifficulty, type BankQuestion, type BankQuestionType } from "./pages/BankPage"
 import ExamsPage from "./pages/ExamsPage"
-import TemplatesPage, { type TemplateItem } from "./pages/TemplatesPage"
+import TemplatesPage, {
+  inferDocumentCategory,
+  type TemplateItem,
+} from "./pages/TemplatesPage"
 import {
   addBankItem,
   createEmptyExam,
@@ -1011,118 +1014,360 @@ export default function App() {
     previewDesign: PaperDesign,
     tplCategory?: TemplateItem["category"],
   ) => {
-    const sampleMeta: ExamMeta = {
-      ...examMeta,
-      school: examMeta.school || "Atatürk Anadolu Lisesi",
-      subject: examMeta.subject || "Matematik",
-      topic:
-        examMeta.topic ||
-        (tplCategory === "Konu anlatımı"
-          ? "Polinomlar"
-          : tplCategory === "Çalışma kâğıdı"
-            ? "Alıştırma Föyü"
-            : "Denklemler"),
-      grade: examMeta.grade || "10. Sınıf",
-      duration: examMeta.duration || 40,
-      date: examMeta.date || "2025–2026",
-      academicYear: examMeta.academicYear || "2025–2026",
-      showExamPeriod: true,
-      showPoints: true,
-    }
-    const useSamples = Boolean(tplCategory) || questions.length === 0
+    const resolvedCategory = inferDocumentCategory(tplCategory, previewDesign)
+    const school = examMeta.school?.trim() || "Atatürk Anadolu Lisesi"
+    const grade = examMeta.grade?.trim() || "10. Sınıf"
+    const date = examMeta.date?.trim() || "2025–2026"
+    const academicYear = examMeta.academicYear?.trim() || "2025–2026"
+
+    const sampleMeta: ExamMeta =
+      resolvedCategory === "Konu anlatımı"
+        ? {
+            ...examMeta,
+            school,
+            subject: "Matematik",
+            topic: "Polinomlar — Konu Anlatımı",
+            grade,
+            duration: 0,
+            date,
+            academicYear,
+            headerTitle: "Polinomlar Konu Anlatım Föyü",
+            headerBadge: "KONU ANLATIMI",
+            showExamPeriod: false,
+            showDuration: false,
+            showPoints: false,
+            instructionText: "",
+            showInstruction: false,
+          }
+        : resolvedCategory === "Çalışma kâğıdı"
+          ? {
+              ...examMeta,
+              school,
+              subject: "Matematik",
+              topic: "Çarpanlara Ayırma Çalışma Kâğıdı",
+              grade,
+              duration: 0,
+              date,
+              academicYear,
+              headerTitle: "Çarpanlara Ayırma Çalışma Kâğıdı",
+              headerBadge: "ÇALIŞMA KÂĞIDI",
+              showExamPeriod: false,
+              showDuration: false,
+              showPoints: false,
+              instructionText:
+                "Yönergeleri okuyarak boşlukları ve çözüm alanlarını doldurunuz.",
+              showInstruction: true,
+            }
+          : resolvedCategory === "Test"
+            ? {
+                ...examMeta,
+                school,
+                subject: "Matematik",
+                topic: "Denklemler ve Eşitsizlikler",
+                grade,
+                duration: examMeta.duration || 40,
+                date,
+                academicYear,
+                headerTitle:
+                  previewDesign.template === "classic"
+                    ? "10. Sınıf Matematik Konu Tarama Testi"
+                    : undefined,
+                headerBadge: "TEST",
+                showExamPeriod: false,
+                showDuration: true,
+                showPoints: false,
+                instructionText: "Her soruda yalnızca bir doğru seçenek vardır.",
+                showInstruction: true,
+              }
+            : {
+                ...examMeta,
+                school,
+                subject: "Matematik",
+                topic: "Polinomlar ve Denklemler",
+                grade,
+                duration: examMeta.duration || 40,
+                date,
+                academicYear,
+                headerTitle:
+                  previewDesign.template === "tyt"
+                    ? "MATEMATİK YAZILI SINAVI"
+                    : undefined,
+                headerBadge: "YAZILI",
+                showExamPeriod: true,
+                showDuration: true,
+                showPoints: previewDesign.showPoints,
+                instructionText:
+                  "Her sorunun puan değeri yanında belirtilmiştir. Çözüm adımlarını açıkça yazınız.",
+                showInstruction: true,
+              }
+
     const sampleQuestions: Question[] =
-      tplCategory === "Konu anlatımı"
+      resolvedCategory === "Konu anlatımı"
         ? [
             {
               id: 901,
-              type: "text",
-              title: "POLİNOMLAR",
-              prompt:
-                "• n doğal sayısı\n• a_{0}, a_{1}, …, a_{n} gerçek sayılar olmak üzere\nP(x) = a_{0} + a_{1}x + … + a_{n}x^{n}",
+              type: "section",
+              title: "1. POLİNOM KAVRAMI",
+              prompt: "Temel tanım ve polinom olma koşulu",
               points: 0,
               difficulty: "Kolay",
               correctAnswer: "",
             },
             {
               id: 902,
-              type: "info",
-              variant: "Bilgi",
-              title: "Not",
-              prompt: "Polinomlar P(x), Q(x) gibi büyük harflerle gösterilir.",
+              type: "text",
+              title: "Tanım",
+              prompt:
+                "n ∈ N ve a_{0}, a_{1}, …, a_{n} ∈ R olmak üzere P(x) = a_{n}x^{n} + … + a_{1}x + a_{0} ifadesine gerçek katsayılı polinom denir.",
               points: 0,
               difficulty: "Kolay",
               correctAnswer: "",
             },
             {
               id: 903,
+              type: "info",
+              variant: "Bilgi",
+              title: "Önemli Not",
+              prompt:
+                "Bir ifadenin polinom olabilmesi için tüm x değişkenlerinin üsleri doğal sayı (0, 1, 2, …) olmalıdır.",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "",
+            },
+            {
+              id: 904,
               type: "example",
-              title: "Örnek",
-              prompt: "P(x) = 7x^{n-4} + 3x^{8-n} - 5x + 2n polinom ise n kaç değer alır?",
+              title: "Örnek 1",
+              prompt:
+                "P(x) = 4x^{n-3} + 2x^{7-n} - 5x + 1 ifadesi bir polinom ise n kaç farklı değer alır?",
               points: 0,
               difficulty: "Orta",
-              correctAnswer: "n = 4, 5, 6, 7, 8 (5 değer)",
+              correctAnswer: "n - 3 ≥ 0 ve 7 - n ≥ 0 olduğundan n ∈ {3, 4, 5, 6, 7} (5 değer).",
+            },
+            {
+              id: 905,
+              type: "section",
+              title: "2. DERECE VE KATSAYILAR",
+              prompt: "Katsayılar toplamı ve sabit terim",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "",
+            },
+            {
+              id: 906,
+              type: "formula",
+              title: "Temel Formüller",
+              formula: "Katsayılar toplamı: P(1)   |   Sabit terim: P(0)",
+              prompt: "Başkatsayı, derecesi en büyük olan terimin katsayısıdır.",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "",
+            },
+            {
+              id: 907,
+              type: "info",
+              variant: "Dikkat",
+              title: "Sık Yapılan Hata",
+              prompt:
+                "P(2x - 1) polinomunun sabit terimi sorulduğunda yine x = 0 yazılır; yani P(-1) bulunur.",
+              points: 0,
+              difficulty: "Orta",
+              correctAnswer: "",
+            },
+            {
+              id: 908,
+              type: "example",
+              title: "Örnek 2",
+              prompt:
+                "P(x) = (x^{2} - 2x + 3)^{3} polinomunun katsayılar toplamı kaçtır?",
+              points: 0,
+              difficulty: "Orta",
+              correctAnswer: "x = 1 için P(1) = (1 - 2 + 3)^{3} = 2^{3} = 8.",
             },
           ]
-        : tplCategory === "Çalışma kâğıdı"
+        : resolvedCategory === "Çalışma kâğıdı"
           ? [
               {
-                id: 904,
+                id: 911,
                 type: "info",
-                variant: "Bilgi",
-                title: "Hatırlatma",
-                prompt: "Her adımı açıkça göstererek boşlukları doldurunuz.",
+                variant: "Hatırlatma",
+                title: "Yönerge",
+                prompt:
+                  "Aşağıdaki özdeşlikleri kullanarak alıştırmaları adım adım çözünüz.",
                 points: 0,
                 difficulty: "Kolay",
                 correctAnswer: "",
               },
               {
-                id: 905,
+                id: 912,
+                type: "formula",
+                title: "İki Kare Farkı ve Tam Kare",
+                formula: "a^{2} - b^{2} = (a - b)(a + b)   |   (a ± b)^{2} = a^{2} ± 2ab + b^{2}",
+                prompt: "",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "",
+              },
+              {
+                id: 913,
                 type: "fillBlank",
-                prompt: "x^{2} - 9 = (x - 3) · (____) özdeşliği iki kare farkıdır.",
-                points: 10,
-                difficulty: "Kolay",
-                correctAnswer: "x + 3",
-                solutionSpace: "lines",
-                solutionHeight: 44,
-              },
-            ]
-          : [
-              {
-                id: 906,
-                type: "multiple",
-                prompt: "2x + 5 = 17 denklemini sağlayan x değeri kaçtır?",
-                options: ["4", "5", "6", "7", "8"],
-                points: 10,
-                difficulty: "Kolay",
-                correctAnswer: "C",
-              },
-              {
-                id: 907,
-                type: tplCategory === "Test" ? "multiple" : "classic",
                 prompt:
-                  tplCategory === "Test"
-                    ? "[3/4] + [1/2] işleminin sonucu kaçtır?"
-                    : "f(x) = x^{2} - 4x + 3 parabolünün tepe noktasını bulunuz.",
-                options:
-                  tplCategory === "Test"
-                    ? ["[4/6]", "[5/4]", "[3/2]", "2"]
-                    : undefined,
-                points: 15,
+                  "x^{2} - 25 = (x - 5) · (____) özdeşliğinde boş bırakılan ifadeyi yazınız.",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "x + 5",
+                solutionSpace: "lines",
+                solutionHeight: 36,
+              },
+              {
+                id: 914,
+                type: "classic",
+                prompt:
+                  "a + b = 9 ve a · b = 14 olduğuna göre a^{2} + b^{2} toplamını bulunuz.",
+                points: 0,
                 difficulty: "Orta",
-                correctAnswer: tplCategory === "Test" ? "B" : "T(2, -1)",
+                correctAnswer: "53",
+                solutionSpace: "lines",
+                solutionHeight: 54,
+              },
+              {
+                id: 915,
+                type: "trueFalse",
+                prompt: "(2x - 3)^{2} = 4x^{2} - 12x + 9 özdeşliği her x gerçek sayısı için doğrudur.",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "Doğru",
+              },
+              {
+                id: 916,
+                type: "classic",
+                prompt: "x^{2} - 7x + 12 ifadesini çarpanlarına ayırarak köklerini yazınız.",
+                points: 0,
+                difficulty: "Orta",
+                correctAnswer: "(x - 3)(x - 4)",
+                solutionSpace: "box",
+                solutionHeight: 56,
               },
             ]
+          : resolvedCategory === "Test"
+            ? [
+                {
+                  id: 921,
+                  type: "multiple",
+                  prompt: "2x + 5 = 17 denklemini sağlayan x değeri kaçtır?",
+                  options: ["4", "5", "6", "7", "8"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "C",
+                },
+                {
+                  id: 922,
+                  type: "multiple",
+                  prompt: "[3/4] + [1/2] işleminin sonucu aşağıdakilerden hangisidir?",
+                  options: ["[4/6]", "[5/4]", "[3/2]", "[7/4]", "2"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "B",
+                },
+                {
+                  id: 923,
+                  type: "multiple",
+                  prompt: "3(x - 2) ≥ x + 4 eşitsizliğinin en küçük tam sayı çözümü kaçtır?",
+                  options: ["3", "4", "5", "6", "7"],
+                  points: 0,
+                  difficulty: "Orta",
+                  correctAnswer: "C",
+                },
+                {
+                  id: 924,
+                  type: "multiple",
+                  prompt: "P(x) = 2x^{2} - 3x + 5 polinomunun P(2) değeri kaçtır?",
+                  options: ["5", "6", "7", "8", "9"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "C",
+                },
+                {
+                  id: 925,
+                  type: "multiple",
+                  prompt: "x^{2} - 5x + 6 = 0 denkleminin kökleri toplamı kaçtır?",
+                  options: ["-6", "-5", "1", "5", "6"],
+                  points: 0,
+                  difficulty: "Orta",
+                  correctAnswer: "D",
+                },
+                {
+                  id: 926,
+                  type: "multiple",
+                  prompt: "Bir dik üçgende dik kenarlar 6 cm ve 8 cm ise hipotenüs kaç cm olur?",
+                  options: ["9", "10", "12", "14", "15"],
+                  points: 0,
+                  difficulty: "Kolay",
+                  correctAnswer: "B",
+                },
+              ]
+            : [
+                {
+                  id: 931,
+                  type: "classic",
+                  prompt:
+                    "P(x) = 3x^{2} - 2x + 4 ve Q(x) = x^{2} + 5x - 1 polinomları için P(x) + 2Q(x) polinomunu bulunuz.",
+                  points: 25,
+                  difficulty: "Kolay",
+                  correctAnswer: "5x^{2} + 8x + 2",
+                  solutionSpace: "lines",
+                  solutionHeight: 62,
+                },
+                {
+                  id: 932,
+                  type: "classic",
+                  prompt:
+                    "2x^{2} - 7x + 3 = 0 ikinci dereceden denkleminin çözüm kümesini bulunuz.",
+                  points: 25,
+                  difficulty: "Orta",
+                  correctAnswer: "ÇK = {1/2, 3}",
+                  solutionSpace: "lines",
+                  solutionHeight: 62,
+                },
+                {
+                  id: 933,
+                  type: "fillBlank",
+                  prompt:
+                    "P(x) = (a - 2)x^{3} + (4 - b)x + 7 sabit polinom ise a = ____ ve b = ____ olur.",
+                  points: 20,
+                  difficulty: "Orta",
+                  correctAnswer: "a = 2, b = 4",
+                  solutionSpace: "lines",
+                  solutionHeight: 40,
+                },
+                {
+                  id: 934,
+                  type: "trueFalse",
+                  prompt:
+                    "f(x) = x^{2} - 4x + 5 parabolünün tepe noktasının apsisi r = 2'dir.",
+                  points: 15,
+                  difficulty: "Kolay",
+                  correctAnswer: "Doğru",
+                },
+                {
+                  id: 935,
+                  type: "classic",
+                  prompt:
+                    "P(x) polinomunun (x - 2) ile bölümünden kalan 7 ise P(2) değerini gerekçesiyle yazınız.",
+                  points: 15,
+                  difficulty: "Kolay",
+                  correctAnswer: "P(2) = 7",
+                  solutionSpace: "lines",
+                  solutionHeight: 50,
+                },
+              ]
 
     return (
       <ExamPaper
-        examMeta={useSamples ? sampleMeta : examMeta}
-        questions={useSamples ? sampleQuestions : questions}
+        examMeta={sampleMeta}
+        questions={sampleQuestions}
         selectedQuestionId={null}
-        totalPoints={
-          useSamples
-            ? sampleQuestions.reduce((s, q) => s + q.points, 0)
-            : totalPoints
-        }
+        totalPoints={sampleQuestions.reduce((s, q) => s + q.points, 0)}
         showAnswerKey={false}
         preview
         maxPages={1}

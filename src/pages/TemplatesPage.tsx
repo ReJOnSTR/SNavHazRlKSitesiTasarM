@@ -147,309 +147,287 @@ export const baseDesign: TemplateDesign = {
 
 const base = baseDesign
 
-export const builtInTemplates: TemplateItem[] = [
-  {
-    id: "meb",
-    name: "MEB resmî yazılı",
-    category: "Yazılı",
-    description: "Okullarda kullanılan dönem yazılısı düzeni.",
-    features: [
-      "Dönem ve yazılı numaralı başlık",
-      "Ad/No/Sınıf tablosu ve puan kutusu",
-      "Öğretmen imza alanı",
-    ],
-    design: {
-      ...base,
-      showPoints: true,
-      showSignature: true,
-      showStudentBox: true,
-    },
-  },
-  {
-    id: "lgs",
-    name: "LGS tipi test",
-    category: "Test",
-    description: "Merkezi sınav kitapçığı düzeninde çoktan seçmeli test.",
-    features: [
-      "Ders bandı ve kitapçık türü",
-      "Ayırıcı çizgili çift sütun",
-      "Her sayfada \u201cDiğer sayfaya geçiniz\u201d",
-    ],
-    design: {
-      ...base,
-      template: "lgs",
-      columns: 2,
-      fontSize: "small",
-      spacing: "compact",
-      optionLayout: "list",
-      showPoints: false,
-      showSignature: false,
-      booklet: "A",
-      footerNote: "Başarılar dileriz.",
-    },
-  },
+export type DocumentCategory =
+  | "Yazılı"
+  | "Test"
+  | "Çalışma kâğıdı"
+  | "Konu anlatımı"
 
+export const documentCategories: DocumentCategory[] = [
+  "Yazılı",
+  "Test",
+  "Çalışma kâğıdı",
+  "Konu anlatımı",
+]
+
+type TemplateStyleDef = {
+  key: Exclude<TemplateDesign["template"], "modern">
+  label: string
+  feature: string
+  accent: string
+  fontFamily?: PaperFont
+  pageBorder?: TemplateDesign["pageBorder"]
+  numberStyle?: TemplateDesign["numberStyle"]
+  dividers?: boolean
+  logoSize?: TemplateDesign["logoSize"]
+  showSchoolHeader?: boolean
+  yaziliSpacing?: TemplateDesign["spacing"]
+  lectureColumns?: 1 | 2
+}
+
+const templateStyleDefs: TemplateStyleDef[] = [
   {
-    id: "calisma",
-    name: "Sade alıştırma kâğıdı",
-    category: "Çalışma kâğıdı",
-    description: "Konu özeti, formül ve bilgi kutularıyla sade etkinlik sayfası.",
-    features: [
-      "Sade başlık, bol boşluk",
-      "Formül ve bilgi kutularına uygun",
-      "Puansız",
-    ],
-    design: {
-      ...base,
-      template: "minimal",
-      spacing: "relaxed",
-      showSchoolHeader: false,
-      showPoints: false,
-      showSignature: false,
-      accent: "#126b57",
-      footerNote: "Kolay gelsin!",
-    },
+    key: "classic",
+    label: "MEB Resmî",
+    feature: "Resmî okul başlığı ve çerçeveli tablo",
+    accent: "#1f2937",
+    fontFamily: "sans",
   },
   {
-    id: "zarif",
-    name: "Zarif yazılı",
-    category: "Yazılı",
-    description:
-      "Ortalı arma, serif başlık ve süslemeli ayraçla törensel görünüm.",
-    features: [
-      "Şeffaf logo ortada",
-      "Serif yazı tipi",
-      "Çift çizgili sayfa çerçevesi",
-    ],
-    design: {
-      ...base,
-      template: "elegant",
-      fontFamily: "serif",
-      pageBorder: "double",
-      accent: "#7c2d12",
-      logoSize: "large",
-      showPoints: true,
-      showSignature: true,
-    },
+    key: "bold",
+    label: "Kurumsal",
+    feature: "Koyu renkli kurumsal başlık bandı",
+    accent: "#1e3a8a",
+    numberStyle: "box",
+    dividers: true,
   },
   {
-    id: "kurumsal",
-    name: "Kurumsal yazılı",
-    category: "Yazılı",
-    description: "Koyu renkli başlık bandında logo ve yazılı bilgileri.",
-    features: [
-      "Şeffaf logo, çerçevesiz",
-      "Bant içinde süre ve puan",
-      "Kutulu soru numaraları",
-    ],
-    design: {
-      ...base,
-      template: "bold",
-      accent: "#1e3a8a",
-      numberStyle: "box",
-      dividers: true,
-      showPoints: true,
-      showSignature: true,
-    },
+    key: "academic",
+    label: "Akademik",
+    feature: "Üç sütunlu akademik başlık ve ince çerçeve",
+    accent: "#0f172a",
+    fontFamily: "serif",
+    pageBorder: "thin",
+    dividers: true,
   },
   {
-    id: "akademik",
-    name: "Akademik yazılı",
-    category: "Yazılı",
-    description:
-      "Solda logo, ortada kurum, sağda bilgi tablosu olan resmî başlık.",
-    features: ["Üç sütunlu başlık", "Klasik yazı tipi", "İnce sayfa çerçevesi"],
-    design: {
-      ...base,
-      template: "academic",
-      fontFamily: "serif",
-      pageBorder: "thin",
-      accent: "#0f172a",
-      dividers: true,
-      showPoints: true,
-      showSignature: true,
-    },
+    key: "elegant",
+    label: "Zarif",
+    feature: "Ortalı arma, serif başlık ve çift çerçeve",
+    accent: "#7c2d12",
+    fontFamily: "serif",
+    pageBorder: "double",
+    logoSize: "large",
+    lectureColumns: 1,
   },
   {
-    id: "etkinlik",
-    name: "Etkinlik kâğıdı",
-    category: "Çalışma kâğıdı",
-    description: "Yuvarlak köşeli, başlık kartlı ve sıcak bir çalışma sayfası.",
-    features: [
-      "Yuvarlak yazı tipi",
-      "Başlık kartı ve yönerge alanı",
-      "Daire soru numarası",
-    ],
-    design: {
-      ...base,
-      template: "playful",
-      fontFamily: "rounded",
-      spacing: "relaxed",
-      numberStyle: "circle",
-      accent: "#c2410c",
-      showPoints: false,
-      showSignature: false,
-      footerNote: "Harikasın!",
-    },
+    key: "literature",
+    label: "Edebiyat / Sözel",
+    feature: "Editöryal sözel başlık ve rahat okuma aralığı",
+    accent: "#9a3412",
+    fontFamily: "serif",
+    dividers: true,
+    yaziliSpacing: "relaxed",
+    lectureColumns: 1,
   },
   {
-    id: "tyt",
-    name: "YKS / Deneme kitapçığı",
-    category: "Test",
-    description: "Merkezi deneme sınavı düzeninde keskin çift sütunlu test.",
-    features: [
-      "Oturum ve kitapçık üst bandı",
-      "Çift sütunlu kompakt yerleşim",
-      "Kutu içinde soru numaraları",
-    ],
-    design: {
-      ...base,
-      template: "tyt",
-      columns: 2,
-      fontSize: "small",
-      spacing: "compact",
-      optionLayout: "list",
-      numberStyle: "box",
-      accent: "#1d4ed8",
-      booklet: "A",
-      showPoints: false,
-      showSignature: false,
-    },
+    key: "lgs",
+    label: "LGS Tipi",
+    feature: "Merkezi sınav ders bandı ve kitapçık üst şeridi",
+    accent: "#1f2937",
   },
   {
-    id: "quiz",
-    name: "Hızlı kısa sınav (Quiz)",
-    category: "Test",
-    description: "10–15 dakikalık ders içi değerlendirmeler için kompakt şablon.",
-    features: [
-      "Tek satırda kompakt öğrenci bilgisi",
-      "Süre ve puan rozeti",
-      "Sıkı satır aralığıyla tek sayfaya sığar",
-    ],
-    design: {
-      ...base,
-      template: "quiz",
-      fontSize: "small",
-      spacing: "compact",
-      accent: "#0e7490",
-      numberStyle: "circle",
-      showPoints: true,
-      showSignature: false,
-    },
+    key: "tyt",
+    label: "YKS / Deneme",
+    feature: "Oturum ve kitapçık şeritli keskin başlık",
+    accent: "#1d4ed8",
+    numberStyle: "box",
   },
   {
-    id: "stem",
-    name: "Fen / STEM konu föyü",
-    category: "Konu anlatımı",
-    description: "Matematik, fizik ve fen bilimleri için teknik başlıklı konu föyü.",
-    features: [
-      "Sol vurgu şeritli teknik başlık",
-      "Formül ve bilgi kutularına uyumlu",
-      "Çift sütunlu düzenli yerleşim",
-    ],
-    design: {
-      ...base,
-      template: "stem",
-      columns: 2,
-      dividers: true,
-      accent: "#126b57",
-      fontFamily: "firaSans",
-      showPoints: false,
-      showSignature: false,
-      showStudentBox: false,
-    },
+    key: "quiz",
+    label: "Kısa Sınav (Quiz)",
+    feature: "Kompakt kurdele başlık ve daire numaralar",
+    accent: "#0e7490",
+    numberStyle: "circle",
   },
   {
-    id: "workbook",
-    name: "Çalışma fasikülü",
-    category: "Çalışma kâğıdı",
-    description: "Ödev, tekrar ve konu kavrama föyleri için çerçeveli düzen.",
-    features: [
-      "İnce sayfa çerçevesi",
-      "Geniş satır aralığı ve yazma alanı",
-      "Konu odaklı başlık kartı",
-    ],
-    design: {
-      ...base,
-      template: "workbook",
-      spacing: "relaxed",
-      accent: "#7c3aed",
-      showPoints: false,
-      showSignature: false,
-      footerNote: "Evde tekrar etmeyi unutma.",
-    },
+    key: "olympiad",
+    label: "Olimpiyat / Seçme",
+    feature: "Seçme sınav çift çizgili prestijli başlık",
+    accent: "#b45309",
+    pageBorder: "thin",
+    numberStyle: "box",
   },
   {
-    id: "literature",
-    name: "Edebiyat / Sözel yazılı",
-    category: "Yazılı",
-    description: "Türkçe, edebiyat ve sosyal bilimler için okuma dostu tasarım.",
-    features: [
-      "Kitap amblemli editöryal başlık",
-      "Serif yazı tipi ve rahat okuma aralığı",
-      "Alıntı ve metin bloklarına uyumlu düzen",
-    ],
-    design: {
-      ...base,
-      template: "literature",
-      fontFamily: "serif",
-      spacing: "relaxed",
-      accent: "#9a3412",
-      dividers: true,
-      showPoints: true,
-      showSignature: true,
-    },
+    key: "stem",
+    label: "Fen / STEM Teknik",
+    feature: "Sol vurgu şeritli teknik başlık",
+    accent: "#126b57",
+    fontFamily: "firaSans",
+    dividers: true,
   },
   {
-    id: "olympiad",
-    name: "Olimpiyat / Seçme test",
-    category: "Test",
-    description: "Proje, yarışma ve üst düzey deneme sınavları için prestijli düzen.",
-    features: [
-      "Madalya amblemli çift çizgili başlık",
-      "Çift sütunlu keskin yerleşim",
-      "İnce sayfa çerçevesi",
-    ],
-    design: {
-      ...base,
-      template: "olympiad",
-      columns: 2,
-      fontSize: "small",
-      spacing: "compact",
-      optionLayout: "list",
-      pageBorder: "thin",
-      accent: "#b45309",
-      numberStyle: "box",
-      booklet: "A",
-      showPoints: false,
-      showSignature: false,
-    },
+    key: "playful",
+    label: "Etkinlik",
+    feature: "Yuvarlak yazı tipi ve sıcak başlık kartı",
+    accent: "#c2410c",
+    fontFamily: "rounded",
+    numberStyle: "circle",
   },
   {
-    id: "lecture",
-    name: "Ders anlatım föyü",
-    category: "Konu anlatımı",
-    description: "Çift sütunlu nokta ayraçlı, yuvarlak kapsül başlıklı konu anlatım ve örnek föyü.",
-    features: [
-      "Kapsül başlık ve alt sayfa numara şeridi",
-      "Nokta çizgili çift sütun ayırıcı",
-      "Yuvarlak çerçeveli tanım, not ve örnek kutuları",
-    ],
-    design: {
-      ...base,
-      template: "lecture",
-      columns: 2,
-      pageBorder: "none",
-      accent: "#7e74b5",
-      numberStyle: "circle",
-      booklet: "none",
-      dividers: true,
-      showPoints: false,
-      showSignature: false,
-      showStudentBox: false,
-    },
+    key: "workbook",
+    label: "Fasikül",
+    feature: "Konu odaklı fasikül başlık kartı",
+    accent: "#7c3aed",
+  },
+  {
+    key: "minimal",
+    label: "Sade / Minimal",
+    feature: "Dikkat dağıtmayan sade ve temiz başlık",
+    accent: "#126b57",
+    showSchoolHeader: false,
+    lectureColumns: 1,
+  },
+  {
+    key: "lecture",
+    label: "Ders Föyü",
+    feature: "Kapsül başlık ve alt sayfa numara şeridi",
+    accent: "#7e74b5",
+    numberStyle: "circle",
+    dividers: true,
   },
 ]
+
+const buildStyleDesign = (s: TemplateStyleDef): TemplateDesign => ({
+  ...base,
+  template: s.key,
+  accent: s.accent,
+  fontFamily: s.fontFamily ?? base.fontFamily,
+  pageBorder: s.pageBorder ?? base.pageBorder,
+  numberStyle: s.numberStyle ?? base.numberStyle,
+  dividers: s.dividers ?? base.dividers,
+  logoSize: s.logoSize ?? base.logoSize,
+  showSchoolHeader: s.showSchoolHeader ?? base.showSchoolHeader,
+})
+
+const buildVariantForCategory = (
+  s: TemplateStyleDef,
+  docCat: DocumentCategory,
+): TemplateItem => {
+  const styleBase = buildStyleDesign(s)
+  if (docCat === "Yazılı") {
+    return {
+      id: `${s.key}-yazili`,
+      name: `${s.label} Yazılı`,
+      category: "Yazılı",
+      description: `${s.label} tasarımında dönem yazılısı düzeni.`,
+      features: [
+        s.feature,
+        "Öğrenci bilgisi ve puan kutusu",
+        "Öğretmen imza alanı",
+      ],
+      design: {
+        ...styleBase,
+        columns: 1,
+        fontSize: "normal",
+        spacing: s.yaziliSpacing ?? "normal",
+        optionLayout: "grid",
+        showPoints: true,
+        showSignature: true,
+        showStudentBox: true,
+        booklet: "none",
+        footerNote: "Başarılar dilerim.",
+      },
+    }
+  }
+  if (docCat === "Test") {
+    return {
+      id: `${s.key}-test`,
+      name: `${s.label} Test`,
+      category: "Test",
+      description: `${s.label} tasarımında çift sütunlu çoktan seçmeli test.`,
+      features: [
+        s.feature,
+        "Çift sütunlu kompakt test yerleşimi",
+        "Kitapçık rozeti",
+      ],
+      design: {
+        ...styleBase,
+        columns: 2,
+        fontSize: "small",
+        spacing: "compact",
+        optionLayout: "list",
+        showPoints: false,
+        showSignature: false,
+        showStudentBox: true,
+        booklet: "A",
+        footerNote: "Başarılar dileriz.",
+      },
+    }
+  }
+  if (docCat === "Çalışma kâğıdı") {
+    return {
+      id: `${s.key}-calisma`,
+      name: `${s.label} Çalışma Kâğıdı`,
+      category: "Çalışma kâğıdı",
+      description: `${s.label} tasarımında ödev ve etkinlik çalışma kâğıdı.`,
+      features: [
+        s.feature,
+        "Geniş satır aralığı ve çözüm boşluğu",
+        "Puansız alıştırma düzeni",
+      ],
+      design: {
+        ...styleBase,
+        columns: 1,
+        fontSize: "normal",
+        spacing: "relaxed",
+        optionLayout: "grid",
+        showPoints: false,
+        showSignature: false,
+        showStudentBox: true,
+        booklet: "none",
+        footerNote: "Kolay gelsin!",
+      },
+    }
+  }
+  const cols = s.lectureColumns ?? 2
+  return {
+    id: `${s.key}-konu`,
+    name: `${s.label} Konu Anlatımı`,
+    category: "Konu anlatımı",
+    description: `${s.label} tasarımında tanım, bilgi ve örnekli konu anlatım föyü.`,
+    features: [
+      s.feature,
+      "Tanım, bilgi ve çözümlü örnek blokları",
+      "Öğrenci kutusuz temiz konu anlatımı",
+    ],
+    design: {
+      ...styleBase,
+      columns: cols,
+      fontSize: cols === 2 ? "small" : "normal",
+      spacing: cols === 2 ? "normal" : "relaxed",
+      optionLayout: "grid",
+      showPoints: false,
+      showSignature: false,
+      showStudentBox: false,
+      booklet: "none",
+      dividers: s.dividers ?? cols === 2,
+      footerNote: "Ders notu — tekrar etmeyi unutma.",
+    },
+  }
+}
+
+export const builtInTemplates: TemplateItem[] = documentCategories.flatMap(
+  (docCat) => templateStyleDefs.map((styleDef) => buildVariantForCategory(styleDef, docCat)),
+)
+
+export const inferDocumentCategory = (
+  itemCategory: TemplateItem["category"] | string | undefined,
+  design: TemplateDesign,
+): DocumentCategory => {
+  if (
+    itemCategory === "Yazılı" ||
+    itemCategory === "Test" ||
+    itemCategory === "Çalışma kâğıdı" ||
+    itemCategory === "Konu anlatımı"
+  ) {
+    return itemCategory
+  }
+  if (!design.showStudentBox) return "Konu anlatımı"
+  if (design.columns === 2 && !design.showPoints) return "Test"
+  if (!design.showPoints) return "Çalışma kâğıdı"
+  return "Yazılı"
+}
 
 export const templateCategories = [
   "Yazılı",
@@ -523,6 +501,7 @@ type Draft = {
   id: string | null
   name: string
   design: TemplateDesign
+  previewCategory: DocumentCategory
 }
 
 export default function TemplatesPage({
@@ -634,6 +613,26 @@ export default function TemplatesPage({
               }
             />
           </div>
+          <div
+            className="tpl-preview-switcher"
+            role="tablist"
+            aria-label="Önizleme belge türü"
+          >
+            {documentCategories.map((docCat) => (
+              <button
+                key={docCat}
+                type="button"
+                role="tab"
+                aria-selected={draft.previewCategory === docCat}
+                className={draft.previewCategory === docCat ? "active" : ""}
+                onClick={() =>
+                  setDraft({ ...draft, previewCategory: docCat })
+                }
+              >
+                {docCat}
+              </button>
+            ))}
+          </div>
           <div className="tpl-editor-actions">
             <button
               className="button button-secondary"
@@ -657,7 +656,7 @@ export default function TemplatesPage({
         </header>
         <div className="tpl-editor">
           <div className="paper-scroll tpl-editor-canvas">
-            {renderPreview(draft.design)}
+            {renderPreview(draft.design, draft.previewCategory)}
           </div>
           <aside className="tpl-editor-panel">
             {renderInspector(draft.design, (design) =>
@@ -700,7 +699,12 @@ export default function TemplatesPage({
             className="button button-secondary"
             type="button"
             onClick={() =>
-              setDraft({ id: null, name: "Yeni şablon", design: current })
+              setDraft({
+                id: null,
+                name: "Yeni şablon",
+                design: current,
+                previewCategory: inferDocumentCategory(category, current),
+              })
             }
           >
             <Plus size={14} />
@@ -748,6 +752,10 @@ export default function TemplatesPage({
                         id: own ? item.id : null,
                         name: own ? item.name : `${item.name} (özel)`,
                         design: item.design,
+                        previewCategory: inferDocumentCategory(
+                          item.category,
+                          item.design,
+                        ),
                       })
                     }
                     onKeyDown={(event) => {
@@ -757,6 +765,10 @@ export default function TemplatesPage({
                           id: own ? item.id : null,
                           name: own ? item.name : `${item.name} (özel)`,
                           design: item.design,
+                          previewCategory: inferDocumentCategory(
+                            item.category,
+                            item.design,
+                          ),
                         })
                       }
                     }}
@@ -827,6 +839,10 @@ export default function TemplatesPage({
                             id: own ? item.id : null,
                             name: own ? item.name : `${item.name} (özel)`,
                             design: item.design,
+                            previewCategory: inferDocumentCategory(
+                              item.category,
+                              item.design,
+                            ),
                           })
                         }
                       >

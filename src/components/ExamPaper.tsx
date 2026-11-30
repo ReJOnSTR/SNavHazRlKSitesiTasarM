@@ -187,7 +187,11 @@ export default function ExamPaper({
   const hasDuration = examMeta.showDuration !== false && examMeta.duration > 0
   const hasDate = examMeta.showDate !== false && Boolean(examMeta.date?.trim())
   const hasGrade = Boolean(examMeta.grade?.trim())
-  const hasPoints = examMeta.showPoints !== false && (totalPoints > 0 || questions.length > 0)
+  const hasPoints =
+    design.showPoints !== false &&
+    examMeta.showPoints !== false &&
+    totalPoints > 0
+  const hasQuestionCount = questionItems.length > 0
   const hasSchool = design.showSchoolHeader && Boolean(examMeta.school?.trim())
   const yearLabel = examMeta.academicYear?.trim() || ""
   const schoolLine = [hasSchool ? examMeta.school.trim() : "", yearLabel]
@@ -477,7 +481,7 @@ export default function ExamPaper({
             </span>
             <strong>{(examMeta.subject || examTitle).toLocaleUpperCase("tr")}</strong>
             <span className="lgs-meta end">
-              {hasPoints && <b>{questionItems.length} soru</b>}
+              {hasQuestionCount && <b>{questionItems.length} soru</b>}
               {hasDuration ? `${examMeta.duration} dakika` : ""}
             </span>
             <span className="lgs-booklet">{bookletBadge}</span>
@@ -517,18 +521,22 @@ export default function ExamPaper({
             <span className="tyt-ribbon-meta">
               {[
                 hasGrade ? examMeta.grade : "",
-                hasPoints ? `${questionItems.length} Soru` : "",
+                hasQuestionCount ? `${questionItems.length} Soru` : "",
                 hasDuration ? `${examMeta.duration} dk` : "",
               ]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
           </div>
-          {(hasSchool || examMeta.subject || hasDate) && (
+          {(hasSchool || examMeta.subject || examTitle || hasDate) && (
             <div className="tyt-subbar">
               <span>{hasSchool ? examMeta.school : ""}</span>
               <strong>
-                {examMeta.subject ? `${examMeta.subject.toLocaleUpperCase("tr")} TESTİ` : examTitle}
+                {examMeta.headerTitle !== undefined
+                  ? examTitle
+                  : examMeta.subject
+                    ? `${examMeta.subject.toLocaleUpperCase("tr")} TESTİ`
+                    : examTitle}
               </strong>
               <span>{hasDate ? examMeta.date : ""}</span>
             </div>
@@ -654,7 +662,7 @@ export default function ExamPaper({
             <strong>{examMeta.subject || examTitle}</strong>
             <span>{examMeta.topic || examLabel}</span>
             <b>
-              {[hasPoints ? `${questionItems.length} Soru` : "", hasDuration ? `${examMeta.duration} dk` : ""]
+              {[hasQuestionCount ? `${questionItems.length} Soru` : "", hasDuration ? `${examMeta.duration} dk` : ""]
                 .filter(Boolean)
                 .join(" · ")}
             </b>
