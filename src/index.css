@@ -13393,13 +13393,14 @@ body {
   min-height: 20px;
 }
 
-.exam-paper.template-lecture.two-columns .paper-col + .paper-col {
-  border-left: 3px dotted color-mix(in srgb, var(--paper-accent, #7e74b5) 55%, #cbd5e1);
-  padding-left: 16px;
-}
-
 .exam-paper.template-lecture.two-columns .paper-questions {
-  column-gap: 16px;
+  column-gap: 22px;
+  background: repeating-linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--paper-accent, #7e74b5) 60%, #cbd5e1) 0 4px,
+      transparent 4px 8px
+    )
+    center / 2.5px 100% no-repeat;
 }
 
 .template-lecture .text-block {
