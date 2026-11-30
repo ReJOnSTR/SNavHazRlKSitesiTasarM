@@ -60,7 +60,7 @@ import {
 } from "./data/examDefaults"
 import BankPage, { type BankDifficulty, type BankQuestion, type BankQuestionType } from "./pages/BankPage"
 import ExamsPage from "./pages/ExamsPage"
-import TemplatesPage from "./pages/TemplatesPage"
+import TemplatesPage, { type TemplateItem } from "./pages/TemplatesPage"
 import {
   addBankItem,
   createEmptyExam,
@@ -1007,6 +1007,135 @@ export default function App() {
     .map((part) => part[0].toLocaleUpperCase("tr"))
     .join("")
 
+  const renderTemplatePreview = (
+    previewDesign: PaperDesign,
+    tplCategory?: TemplateItem["category"],
+  ) => {
+    const sampleMeta: ExamMeta = {
+      ...examMeta,
+      school: examMeta.school || "Atatürk Anadolu Lisesi",
+      subject: examMeta.subject || "Matematik",
+      topic:
+        examMeta.topic ||
+        (tplCategory === "Konu anlatımı"
+          ? "Polinomlar"
+          : tplCategory === "Çalışma kâğıdı"
+            ? "Alıştırma Föyü"
+            : "Denklemler"),
+      grade: examMeta.grade || "10. Sınıf",
+      duration: examMeta.duration || 40,
+      date: examMeta.date || "2025–2026",
+      academicYear: examMeta.academicYear || "2025–2026",
+      showExamPeriod: true,
+      showPoints: true,
+    }
+    const useSamples = Boolean(tplCategory) || questions.length === 0
+    const sampleQuestions: Question[] =
+      tplCategory === "Konu anlatımı"
+        ? [
+            {
+              id: 901,
+              type: "text",
+              title: "POLİNOMLAR",
+              prompt:
+                "• n doğal sayısı\n• a_{0}, a_{1}, …, a_{n} gerçek sayılar olmak üzere\nP(x) = a_{0} + a_{1}x + … + a_{n}x^{n}",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "",
+            },
+            {
+              id: 902,
+              type: "info",
+              variant: "Bilgi",
+              title: "Not",
+              prompt: "Polinomlar P(x), Q(x) gibi büyük harflerle gösterilir.",
+              points: 0,
+              difficulty: "Kolay",
+              correctAnswer: "",
+            },
+            {
+              id: 903,
+              type: "example",
+              title: "Örnek",
+              prompt: "P(x) = 7x^{n-4} + 3x^{8-n} - 5x + 2n polinom ise n kaç değer alır?",
+              points: 0,
+              difficulty: "Orta",
+              correctAnswer: "n = 4, 5, 6, 7, 8 (5 değer)",
+            },
+          ]
+        : tplCategory === "Çalışma kâğıdı"
+          ? [
+              {
+                id: 904,
+                type: "info",
+                variant: "Bilgi",
+                title: "Hatırlatma",
+                prompt: "Her adımı açıkça göstererek boşlukları doldurunuz.",
+                points: 0,
+                difficulty: "Kolay",
+                correctAnswer: "",
+              },
+              {
+                id: 905,
+                type: "fillBlank",
+                prompt: "x^{2} - 9 = (x - 3) · (____) özdeşliği iki kare farkıdır.",
+                points: 10,
+                difficulty: "Kolay",
+                correctAnswer: "x + 3",
+                solutionSpace: "lines",
+                solutionHeight: 44,
+              },
+            ]
+          : [
+              {
+                id: 906,
+                type: "multiple",
+                prompt: "2x + 5 = 17 denklemini sağlayan x değeri kaçtır?",
+                options: ["4", "5", "6", "7", "8"],
+                points: 10,
+                difficulty: "Kolay",
+                correctAnswer: "C",
+              },
+              {
+                id: 907,
+                type: tplCategory === "Test" ? "multiple" : "classic",
+                prompt:
+                  tplCategory === "Test"
+                    ? "[3/4] + [1/2] işleminin sonucu kaçtır?"
+                    : "f(x) = x^{2} - 4x + 3 parabolünün tepe noktasını bulunuz.",
+                options:
+                  tplCategory === "Test"
+                    ? ["[4/6]", "[5/4]", "[3/2]", "2"]
+                    : undefined,
+                points: 15,
+                difficulty: "Orta",
+                correctAnswer: tplCategory === "Test" ? "B" : "T(2, -1)",
+              },
+            ]
+
+    return (
+      <ExamPaper
+        examMeta={useSamples ? sampleMeta : examMeta}
+        questions={useSamples ? sampleQuestions : questions}
+        selectedQuestionId={null}
+        totalPoints={
+          useSamples
+            ? sampleQuestions.reduce((s, q) => s + q.points, 0)
+            : totalPoints
+        }
+        showAnswerKey={false}
+        preview
+        maxPages={1}
+        design={previewDesign}
+        onSelectQuestion={() => undefined}
+        onSelectExam={() => undefined}
+        onMove={() => undefined}
+        onDuplicate={() => undefined}
+        onDelete={() => undefined}
+      />
+    )
+  }
+
   return (
     <div
       className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${
@@ -1025,11 +1154,11 @@ export default function App() {
         <button
           className="new-exam-button"
           type="button"
-          title="Yeni sınav"
+          title="Belge oluştur"
           onClick={startNewExam}
         >
           <Plus size={18} />
-          <span>Yeni sınav</span>
+          <span>Belge oluştur</span>
         </button>
 
         <nav className="primary-nav" aria-label="Ana navigasyon">
@@ -1198,131 +1327,7 @@ export default function App() {
             userId={user.id}
             onMenu={() => setMobileSidebarOpen(true)}
             current={design}
-            renderPreview={(previewDesign, tplCategory) => {
-              const sampleMeta: ExamMeta = {
-                ...examMeta,
-                school: examMeta.school || "Atatürk Anadolu Lisesi",
-                subject: examMeta.subject || "Matematik",
-                topic:
-                  examMeta.topic ||
-                  (tplCategory === "Konu anlatımı"
-                    ? "Polinomlar"
-                    : tplCategory === "Çalışma kâğıdı"
-                      ? "Alıştırma Föyü"
-                      : "Denklemler"),
-                grade: examMeta.grade || "10. Sınıf",
-                duration: examMeta.duration || 40,
-                date: examMeta.date || "2025–2026",
-                academicYear: examMeta.academicYear || "2025–2026",
-                showExamPeriod: true,
-                showPoints: true,
-              }
-              const useSamples = Boolean(tplCategory) || questions.length === 0
-              const sampleQuestions: Question[] =
-                tplCategory === "Konu anlatımı"
-                  ? [
-                      {
-                        id: 901,
-                        type: "text",
-                        title: "POLİNOMLAR",
-                        prompt:
-                          "• n doğal sayısı\n• a_{0}, a_{1}, …, a_{n} gerçek sayılar olmak üzere\nP(x) = a_{0} + a_{1}x + … + a_{n}x^{n}",
-                        points: 0,
-                        difficulty: "Kolay",
-                        correctAnswer: "",
-                      },
-                      {
-                        id: 902,
-                        type: "info",
-                        variant: "Bilgi",
-                        title: "Not",
-                        prompt: "Polinomlar P(x), Q(x) gibi büyük harflerle gösterilir.",
-                        points: 0,
-                        difficulty: "Kolay",
-                        correctAnswer: "",
-                      },
-                      {
-                        id: 903,
-                        type: "example",
-                        title: "Örnek",
-                        prompt: "P(x) = 7x^{n-4} + 3x^{8-n} - 5x + 2n polinom ise n kaç değer alır?",
-                        points: 0,
-                        difficulty: "Orta",
-                        correctAnswer: "n = 4, 5, 6, 7, 8 (5 değer)",
-                      },
-                    ]
-                  : tplCategory === "Çalışma kâğıdı"
-                    ? [
-                        {
-                          id: 904,
-                          type: "info",
-                          variant: "Bilgi",
-                          title: "Hatırlatma",
-                          prompt: "Her adımı açıkça göstererek boşlukları doldurunuz.",
-                          points: 0,
-                          difficulty: "Kolay",
-                          correctAnswer: "",
-                        },
-                        {
-                          id: 905,
-                          type: "fillBlank",
-                          prompt: "x^{2} - 9 = (x - 3) · (____) özdeşliği iki kare farkıdır.",
-                          points: 10,
-                          difficulty: "Kolay",
-                          correctAnswer: "x + 3",
-                          solutionSpace: "lines",
-                          solutionHeight: 44,
-                        },
-                      ]
-                    : [
-                        {
-                          id: 906,
-                          type: "multiple",
-                          prompt: "2x + 5 = 17 denklemini sağlayan x değeri kaçtır?",
-                          options: ["4", "5", "6", "7", "8"],
-                          points: 10,
-                          difficulty: "Kolay",
-                          correctAnswer: "C",
-                        },
-                        {
-                          id: 907,
-                          type: tplCategory === "Test" ? "multiple" : "classic",
-                          prompt:
-                            tplCategory === "Test"
-                              ? "[3/4] + [1/2] işleminin sonucu kaçtır?"
-                              : "f(x) = x^{2} - 4x + 3 parabolünün tepe noktasını bulunuz.",
-                          options:
-                            tplCategory === "Test"
-                              ? ["[4/6]", "[5/4]", "[3/2]", "2"]
-                              : undefined,
-                          points: 15,
-                          difficulty: "Orta",
-                          correctAnswer: tplCategory === "Test" ? "B" : "T(2, -1)",
-                        },
-                      ]
-
-              return (
-                <ExamPaper
-                  examMeta={useSamples ? sampleMeta : examMeta}
-                  questions={useSamples ? sampleQuestions : questions}
-                  selectedQuestionId={null}
-                  totalPoints={
-                    useSamples
-                      ? sampleQuestions.reduce((s, q) => s + q.points, 0)
-                      : totalPoints
-                  }
-                  showAnswerKey={false}
-                  preview
-                  maxPages={1}
-                  design={previewDesign}
-                  onSelectQuestion={() => undefined}
-                  onSelectExam={() => undefined}
-                  onMove={() => undefined}
-                  onDuplicate={() => undefined}
-                  onDelete={() => undefined}
-                />
-              )
-            }}
+            renderPreview={renderTemplatePreview}
             renderInspector={(draft, onChange) => (
               <DesignInspector
                 design={draft}
@@ -2014,6 +2019,7 @@ export default function App() {
         userId={user.id}
         onClose={() => setNewExamModalOpen(false)}
         onCreate={handleConfirmNewExam}
+        renderPreview={renderTemplatePreview}
       />
 
       {updateModalOpen && updateInfo?.status === "available" && (

@@ -80,7 +80,7 @@ export default function ExamsPage({
             </button>
             <button className="button button-primary" type="button" onClick={onNew}>
               <Plus size={16} />
-              Yeni sınav
+              Belge oluştur
             </button>
           </>
         }
@@ -134,7 +134,7 @@ export default function ExamsPage({
             </strong>
             <span>
               {exams.length === 0
-                ? "Yeni sınav oluşturarak başlayabilirsin."
+                ? "Belge oluşturarak başlayabilirsin."
                 : "Arama veya filtreyi değiştirmeyi dene."}
             </span>
           </div>

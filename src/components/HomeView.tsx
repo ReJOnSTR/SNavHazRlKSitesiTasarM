@@ -111,7 +111,7 @@ export default function HomeView({
                 onClick={onNewExam}
               >
                 <Plus size={18} />
-                Yeni sınav oluştur
+                Belge oluştur
               </button>
               <button
                 className="button button-secondary large"

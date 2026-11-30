@@ -1,5 +1,5 @@
-import { Check, FilePlus2, X } from "lucide-react"
-import { useEffect, useMemo, useState } from "react"
+import { Check, FilePlus2, Search, X } from "lucide-react"
+import { useEffect, useMemo, useState, type ReactNode } from "react"
 import {
   builtInTemplates,
   templateCategories,
@@ -13,6 +13,10 @@ type NewExamModalProps = {
   userId?: string
   onClose: () => void
   onCreate: (title: string, design: PaperDesign, templateName: string) => void
+  renderPreview: (
+    design: PaperDesign,
+    category?: TemplateItem["category"],
+  ) => ReactNode
 }
 
 export default function NewExamModal({
@@ -20,10 +24,12 @@ export default function NewExamModal({
   userId,
   onClose,
   onCreate,
+  renderPreview,
 }: NewExamModalProps) {
   const [title, setTitle] = useState("")
   const [category, setCategory] =
     useState<(typeof templateCategories)[number]>("Tümü")
+  const [search, setSearch] = useState("")
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [error, setError] = useState("")
 
@@ -31,6 +37,7 @@ export default function NewExamModal({
     if (open) {
       setTitle("")
       setCategory("Tümü")
+      setSearch("")
       setSelectedId(null)
       setError("")
     }
@@ -44,9 +51,15 @@ export default function NewExamModal({
   }, [userId, open])
 
   const visibleTemplates = useMemo(() => {
-    if (category === "Tümü") return allTemplates
-    return allTemplates.filter((item) => item.category === category)
-  }, [allTemplates, category])
+    const q = search.trim().toLocaleLowerCase("tr")
+    return allTemplates.filter((item) => {
+      if (category !== "Tümü" && item.category !== category) return false
+      if (!q) return true
+      return `${item.name} ${item.category} ${item.description}`
+        .toLocaleLowerCase("tr")
+        .includes(q)
+    })
+  }, [allTemplates, category, search])
 
   if (!open) return null
 
@@ -56,7 +69,7 @@ export default function NewExamModal({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault()
     if (!title.trim()) {
-      setError("Lütfen sınav adını yazın.")
+      setError("Lütfen belge adını yazın.")
       return
     }
     if (!selectedTemplate) {
@@ -71,7 +84,7 @@ export default function NewExamModal({
       className="modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="Yeni Sınav Oluştur"
+      aria-label="Belge oluştur"
       onClick={onClose}
     >
       <form
@@ -79,12 +92,14 @@ export default function NewExamModal({
         onClick={(e) => e.stopPropagation()}
         onSubmit={handleSubmit}
       >
-        <div className="modal-header">
+        <div className="new-exam-header">
           <div className="new-exam-head-title">
-            <FilePlus2 size={18} />
+            <span className="new-exam-head-icon">
+              <FilePlus2 size={18} />
+            </span>
             <div>
-              <h2>Yeni Sınav Oluştur</h2>
-              <p>Başlamak için sınav adını girin ve bir şablon seçin.</p>
+              <h2>Belge oluştur</h2>
+              <p>Belge adını yazın ve kullanmak istediğiniz şablonu seçin.</p>
             </div>
           </div>
           <button
@@ -97,28 +112,46 @@ export default function NewExamModal({
           </button>
         </div>
 
-        <label className="new-exam-name-field">
-          <span>
-            Sınav adı <b>*</b>
-          </span>
-          <input
-            autoFocus
-            type="text"
-            value={title}
-            placeholder="Örn. 10. Sınıf Matematik 1. Dönem Yazılısı"
-            onChange={(e) => {
-              setTitle(e.target.value)
-              if (error) setError("")
-            }}
-          />
-        </label>
+        <div className="new-exam-top-controls">
+          <label className="new-exam-name-field">
+            <span>
+              Belge adı <b>*</b>
+            </span>
+            <input
+              autoFocus
+              type="text"
+              value={title}
+              placeholder="Örn. 10. Sınıf Matematik Polinomlar Föyü"
+              onChange={(e) => {
+                setTitle(e.target.value)
+                if (error) setError("")
+              }}
+            />
+          </label>
+          <label className="new-exam-search-field">
+            <span>Şablon ara</span>
+            <div className="new-exam-search-input">
+              <Search size={14} />
+              <input
+                type="text"
+                value={search}
+                placeholder="Yazılı, test, föy…"
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+          </label>
+        </div>
 
         <div className="new-exam-tpl-section">
           <div className="new-exam-tpl-head">
             <span>
               Şablon seçin <b>*</b>
             </span>
-            <div className="filter-chips" role="tablist" aria-label="Şablon kategorisi">
+            <div
+              className="filter-chips"
+              role="tablist"
+              aria-label="Şablon kategorisi"
+            >
               {templateCategories.map((cat) => (
                 <button
                   key={cat}
@@ -137,7 +170,7 @@ export default function NewExamModal({
           <div className="new-exam-tpl-grid">
             {visibleTemplates.length === 0 ? (
               <p className="new-exam-tpl-empty">
-                Bu kategoride henüz kayıtlı şablon yok.
+                Bu kategoride veya aramada eşleşen şablon bulunamadı.
               </p>
             ) : (
               visibleTemplates.map((tpl) => {
@@ -147,28 +180,39 @@ export default function NewExamModal({
                     key={tpl.id}
                     type="button"
                     className={`new-exam-tpl-card ${isSelected ? "selected" : ""}`}
+                    style={
+                      {
+                        "--tile-accent": tpl.design.accent,
+                      } as React.CSSProperties
+                    }
                     onClick={() => {
                       setSelectedId(tpl.id)
                       if (error) setError("")
                     }}
                   >
-                    <div className="new-exam-tpl-top">
-                      <span
-                        className="new-exam-tpl-swatch"
-                        style={{ background: tpl.design.accent }}
-                      />
-                      <span className="new-exam-tpl-cat">{tpl.category}</span>
+                    <div className="new-exam-preview-stage">
+                      <div className="new-exam-preview-box">
+                        {renderPreview(tpl.design, tpl.category)}
+                      </div>
                       {isSelected && (
                         <span className="new-exam-tpl-check">
-                          <Check size={12} />
+                          <Check size={13} />
                         </span>
                       )}
                     </div>
-                    <strong>{tpl.name}</strong>
-                    <small>
-                      {tpl.design.columns === 2 ? "Çift sütun" : "Tek sütun"} ·{" "}
-                      {tpl.description}
-                    </small>
+                    <div className="new-exam-tpl-meta">
+                      <div className="new-exam-tpl-top">
+                        <span
+                          className="new-exam-tpl-swatch"
+                          style={{ background: tpl.design.accent }}
+                        />
+                        <span className="new-exam-tpl-cat">{tpl.category}</span>
+                        <span className="new-exam-tpl-cols">
+                          {tpl.design.columns === 2 ? "2 sütun" : "1 sütun"}
+                        </span>
+                      </div>
+                      <strong>{tpl.name}</strong>
+                    </div>
                   </button>
                 )
               })
@@ -178,21 +222,32 @@ export default function NewExamModal({
 
         {error && <p className="settings-error">{error}</p>}
 
-        <div className="new-exam-actions">
-          <button
-            className="button button-secondary"
-            type="button"
-            onClick={onClose}
-          >
-            Vazgeç
-          </button>
-          <button
-            className="button button-primary"
-            type="submit"
-            disabled={!canSubmit}
-          >
-            Sınavı Oluştur
-          </button>
+        <div className="new-exam-footer">
+          <div className="new-exam-selected-summary">
+            {selectedTemplate ? (
+              <>
+                Seçili şablon: <strong>{selectedTemplate.name}</strong>
+              </>
+            ) : (
+              <span>Devam etmek için bir şablon seçin</span>
+            )}
+          </div>
+          <div className="new-exam-actions">
+            <button
+              className="button button-secondary"
+              type="button"
+              onClick={onClose}
+            >
+              Vazgeç
+            </button>
+            <button
+              className="button button-primary"
+              type="submit"
+              disabled={!canSubmit}
+            >
+              Belgeyi oluştur
+            </button>
+          </div>
         </div>
       </form>
     </div>
