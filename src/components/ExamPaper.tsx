@@ -1168,7 +1168,7 @@ export default function ExamPaper({
     return () => observer.disconnect()
   }, [])
 
-  const effectiveZoom = Math.max(0.35, Math.min(2.2, fitZoom * zoomScale))
+  const effectiveZoom = Math.max(0.15, Math.min(2.2, fitZoom * zoomScale))
 
   const renderColumns = (cols: number[][]) => (
     <div className="paper-questions">
