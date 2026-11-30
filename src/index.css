@@ -13417,24 +13417,24 @@ body {
 .template-lecture .text-block {
   position: relative;
   margin-top: 10px;
-  padding: 16px 12px 10px;
-  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
-  border-radius: 18px;
+  padding: 15px 12px 10px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
+  border-radius: 16px;
   background: #ffffff;
 }
 
 .template-lecture .text-block h4 {
   position: absolute;
-  top: -11px;
+  top: -10px;
   left: 50%;
   transform: translateX(-50%);
   margin: 0;
-  padding: 2px 16px;
+  padding: 2px 14px;
   border-radius: 999px;
-  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
   background: #ffffff;
-  color: #0f172a;
-  font-size: 10.5px;
+  color: var(--paper-accent, #7e74b5);
+  font-size: calc(var(--q-size) + 1px);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -13443,42 +13443,43 @@ body {
   position: relative;
   margin-top: 8px;
   padding: 12px 12px 10px;
-  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #c08497);
-  border-radius: 18px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
+  border-radius: 16px;
   background: #ffffff;
 }
 
 .template-lecture .info-block .info-badge {
   position: absolute;
-  top: -10px;
+  top: -9px;
   left: 10px;
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 999px;
-  background: #c05677;
+  background: var(--paper-accent, #7e74b5);
   color: #ffffff;
   display: grid;
   place-items: center;
-  box-shadow: 0 2px 5px rgba(192, 86, 119, 0.25);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--paper-accent, #7e74b5) 35%, transparent);
 }
 
 .template-lecture .example-block {
-  padding: 8px 6px;
-  background: transparent;
-  border: 0;
+  padding: 8px 10px;
+  background: color-mix(in srgb, var(--paper-accent, #7e74b5) 4%, #ffffff);
+  border: 1px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 26%, #ffffff);
+  border-radius: 14px;
 }
 
 .template-lecture .example-block .block-label {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 2px 12px 2px 6px;
-  margin-bottom: 6px;
+  padding: 2px 11px 2px 5px;
+  margin-bottom: 5px;
   border-radius: 999px;
-  border: 1.5px solid #c05677;
+  border: 1.5px solid var(--paper-accent, #7e74b5);
   background: #ffffff;
-  color: #0f172a;
-  font-size: 9.5px;
+  color: var(--paper-accent, #7e74b5);
+  font-size: calc(var(--q-size) - 0.5px);
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -13487,12 +13488,12 @@ body {
   content: "?";
   display: inline-grid;
   place-items: center;
-  width: 16px;
-  height: 16px;
+  width: 15px;
+  height: 15px;
   border-radius: 999px;
-  background: #c05677;
+  background: var(--paper-accent, #7e74b5);
   color: #ffffff;
-  font-size: 10px;
+  font-size: calc(var(--q-size) + 0.5px);
   font-weight: 900;
 }
 
@@ -14681,7 +14682,7 @@ body {
   overflow: hidden;
 }
 
-.inspector-accordion > summary {
+.inspector-accordion>summary {
   list-style: none;
   display: flex;
   align-items: center;
@@ -14696,21 +14697,21 @@ body {
   user-select: none;
 }
 
-.inspector-accordion > summary::-webkit-details-marker {
+.inspector-accordion>summary::-webkit-details-marker {
   display: none;
 }
 
-.inspector-accordion > summary svg {
+.inspector-accordion>summary svg {
   color: var(--muted);
   transition: transform 0.16s ease;
   flex-shrink: 0;
 }
 
-.inspector-accordion[open] > summary svg {
+.inspector-accordion[open]>summary svg {
   transform: rotate(180deg);
 }
 
-.inspector-accordion[open] > summary {
+.inspector-accordion[open]>summary {
   border-bottom: 1px solid var(--line);
 }
 
@@ -14766,7 +14767,7 @@ body {
   gap: 4px;
 }
 
-.bank-live-preview > span {
+.bank-live-preview>span {
   font-size: 10.5px;
   font-weight: 700;
   color: var(--muted);
@@ -14846,4 +14847,260 @@ body {
   .save-status-pill {
     display: none;
   }
+}
+
+/* === Professional Publisher Ders Föyü System === */
+.block-section-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 10px;
+  border-left: 3.5px solid var(--paper-accent);
+  border-radius: 0 7px 7px 0;
+  background: color-mix(in srgb, var(--paper-accent) 8.5%, #ffffff);
+  margin: 2px 0;
+}
+
+.exam-paper .block-section-banner .block-section-title {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--paper-accent);
+  font-size: calc(var(--q-size) + 1px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-style: normal;
+}
+
+.block-section-sub {
+  font-size: calc(var(--q-size) - 0.8px);
+  font-weight: 500;
+  color: #475569;
+  line-height: 1.3;
+}
+
+.exam-paper .text-block {
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 24%, #e2e8f0);
+  border-left: 3.5px solid var(--paper-accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--paper-accent) 3.5%, #ffffff);
+}
+
+.exam-paper .text-block h4 {
+  display: inline-block;
+  margin: 0 0 4px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-accent) 12%, #ffffff);
+  color: var(--paper-accent);
+  font-size: calc(var(--q-size) - 0.3px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.exam-paper .info-block {
+  border-radius: 8px;
+  border: 1px solid #dbe2ea;
+  border-left: 3.5px solid #475569;
+  padding: 8px 11px;
+  gap: 8px;
+}
+
+.exam-paper .info-block.info-Bilgi {
+  background: #f2f7fd;
+  border-color: #c9def5;
+  border-left-color: #2f6db5;
+}
+
+.exam-paper .info-block.info-Hatırlatma {
+  background: #f0f9f4;
+  border-color: #c5e6d4;
+  border-left-color: #2f8a63;
+}
+
+.exam-paper .info-block.info-Dikkat {
+  background: #fef6ed;
+  border-color: #f3d7b9;
+  border-left-color: #c46a1c;
+}
+
+.exam-paper .formula-block {
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 24%, #dbe3eb);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--paper-accent) 4.5%, #f8fafc);
+}
+
+.exam-paper .formula-block .block-label {
+  display: inline-block;
+  padding: 1.5px 8px;
+  margin-bottom: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-accent) 12%, #ffffff);
+  color: var(--paper-accent);
+  font-size: calc(var(--q-size) - 0.7px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.exam-paper .formula-block .formula-display {
+  margin: 0 0 4px;
+  padding: 7px 10px;
+  background: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 20%, #e2e8f0);
+  border-top: 2px solid var(--paper-accent);
+  border-radius: 6px;
+}
+
+.exam-paper .example-block {
+  padding: 8px 11px;
+  border: 1px solid color-mix(in srgb, var(--paper-accent) 24%, #e2e8f0);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.exam-paper .example-block .block-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 1.5px 9px;
+  margin-bottom: 5px;
+  border-radius: 999px;
+  background: var(--paper-accent);
+  color: #ffffff;
+  font-size: calc(var(--q-size) - 0.8px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.exam-paper .example-solution {
+  margin-top: 6px;
+  padding: 5px 9px;
+  border: 1px dashed color-mix(in srgb, var(--paper-accent) 32%, #cbd5e1);
+  border-left: 2.5px solid var(--paper-accent);
+  border-radius: 0 6px 6px 0;
+  background: color-mix(in srgb, var(--paper-accent) 4%, #f8fafc);
+  font-size: calc(var(--q-size) - 0.2px);
+  line-height: 1.48;
+}
+
+.example-solution-tag {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0.5px 6px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--paper-accent) 14%, #ffffff);
+  color: var(--paper-accent);
+  font-size: calc(var(--q-size) - 1px);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+/* Re-apply lecture capsule card identity cleanly over base block styling */
+.exam-paper.template-lecture .text-block {
+  margin-top: 9px;
+  padding: 14px 11px 9px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.exam-paper.template-lecture .text-block h4 {
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 2px 14px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
+  background: #ffffff;
+  color: var(--paper-accent, #7e74b5);
+}
+
+.exam-paper.template-lecture .info-block {
+  margin-top: 8px;
+  padding: 11px 11px 9px;
+  border: 1.5px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 45%, #ffffff);
+  border-radius: 15px;
+  background: #ffffff;
+}
+
+.exam-paper.template-lecture .example-block {
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--paper-accent, #7e74b5) 28%, #ffffff);
+  background: color-mix(in srgb, var(--paper-accent, #7e74b5) 3.5%, #ffffff);
+}
+
+.exam-paper.template-lecture .example-block .block-label {
+  padding: 2px 11px 2px 5px;
+  border: 1.5px solid var(--paper-accent, #7e74b5);
+  background: #ffffff;
+  color: var(--paper-accent, #7e74b5);
+}
+
+/* Balanced divider, crisp options, publisher point & page pills */
+.exam-paper.two-columns:not(.template-lecture):not(.template-workbook) .paper-questions {
+  column-gap: 20px;
+  background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--paper-accent) 26%, #cbd5e1) 6%,
+      color-mix(in srgb, var(--paper-accent) 26%, #cbd5e1) 94%,
+      transparent 100%
+    )
+    center / 1px 100% no-repeat;
+}
+
+.exam-paper.two-columns .paper-options {
+  gap: 4px 12px;
+  margin-top: 6px;
+}
+
+.exam-paper .paper-options b {
+  color: var(--paper-accent);
+  font-weight: 800;
+}
+
+.exam-paper:not(.template-classic) .question-points {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-accent) 10%, #ffffff);
+  color: var(--paper-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-paper:not(.template-classic):not(.template-lecture) .paper-page-pill {
+  display: inline-block;
+  padding: 1.5px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--paper-accent) 10%, #ffffff);
+  color: var(--paper-accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header & top accents polish for stem, workbook, and balanced spacing */
+.exam-paper.template-workbook {
+  border-top: 4px solid var(--paper-accent);
+  background: #fffefb;
+}
+
+.exam-paper.template-stem {
+  border-top: 4px solid var(--paper-accent);
+}
+
+.exam-paper.template-stem .stem-box {
+  background: color-mix(in srgb, var(--paper-accent) 3%, #ffffff);
+  border-radius: 0 8px 8px 0;
+}
+
+.exam-paper .paper-header {
+  margin-bottom: 10px;
 }

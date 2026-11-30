@@ -24,10 +24,19 @@ import type { ExamMeta, PaperDesign, PaperPage, Question } from "../types/exam"
 
 export function ContentBlockView({ block }: { block: Question }) {
   if (block.type === "section") {
+    const heading = block.title?.trim() || block.prompt
+    const subtitle = block.title?.trim() ? block.prompt?.trim() : ""
     return (
-      <h3 className="block-section-title">
-        <MathText text={block.prompt} />
-      </h3>
+      <div className="block-section-banner">
+        <h3 className="block-section-title">
+          <MathText text={heading} />
+        </h3>
+        {subtitle && (
+          <span className="block-section-sub">
+            <MathText text={subtitle} />
+          </span>
+        )}
+      </div>
     )
   }
 
@@ -79,7 +88,8 @@ export function ContentBlockView({ block }: { block: Question }) {
         </p>
         {block.correctAnswer && (
           <div className="example-solution">
-            <b>Çözüm:</b> <MathText text={block.correctAnswer} />
+            <span className="example-solution-tag">Çözüm</span>{" "}
+            <MathText text={block.correctAnswer} />
           </div>
         )}
       </div>
@@ -1318,9 +1328,9 @@ export default function ExamPaper({
                     <span>
                       {design.template === "lgs" && pageIndex < pages.length - 1
                         ? "Diğer sayfaya geçiniz."
-                    : design.footerNote}
-                </span>
-                    <span>
+                        : design.footerNote}
+                    </span>
+                    <span className="paper-page-pill">
                       {pageIndex + 1} / {pages.length}
                     </span>
                   </>

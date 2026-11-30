@@ -50,21 +50,21 @@ export type PaperFont = typeof fontOptions[number]["value"]
 
 export type TemplateDesign = {
   template:
-    | "classic"
-    | "lgs"
-    | "modern"
-    | "minimal"
-    | "elegant"
-    | "bold"
-    | "playful"
-    | "academic"
-    | "tyt"
-    | "quiz"
-    | "stem"
-    | "workbook"
-    | "literature"
-    | "olympiad"
-    | "lecture"
+  | "classic"
+  | "lgs"
+  | "modern"
+  | "minimal"
+  | "elegant"
+  | "bold"
+  | "playful"
+  | "academic"
+  | "tyt"
+  | "quiz"
+  | "stem"
+  | "workbook"
+  | "literature"
+  | "olympiad"
+  | "lecture"
   fontSize: "small" | "normal" | "large"
   spacing: "compact" | "normal" | "relaxed"
   columns: 1 | 2
@@ -80,24 +80,24 @@ export type TemplateDesign = {
   watermarkOpacity: number
   fontFamily: PaperFont
   pageBorder:
-    | "none"
-    | "thin"
-    | "double"
-    | "rounded"
-    | "dashed"
-    | "corners"
-    | "topBottom"
+  | "none"
+  | "thin"
+  | "double"
+  | "rounded"
+  | "dashed"
+  | "corners"
+  | "topBottom"
   paperBackground?: "white" | "cream" | "grid" | "dots" | "lined" | "softTint"
   numberStyle:
-    | "plain"
-    | "circle"
-    | "outlineCircle"
-    | "box"
-    | "outlineBox"
-    | "pill"
-    | "paren"
-    | "underline"
-    | "ribbon"
+  | "plain"
+  | "circle"
+  | "outlineCircle"
+  | "box"
+  | "outlineBox"
+  | "pill"
+  | "paren"
+  | "underline"
+  | "ribbon"
   dividers: boolean
   logoSize: "small" | "medium" | "large"
   /** Page margin in millimetres (A4 = 210 mm wide). */
@@ -140,7 +140,7 @@ export const baseDesign: TemplateDesign = {
   numberStyle: "plain",
   dividers: false,
   logoSize: "medium",
-  margin: 15,
+  margin: 13,
   showSignature: false,
   booklet: "none",
 }
@@ -180,6 +180,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     feature: "Resmî okul başlığı ve çerçeveli tablo",
     accent: "#1f2937",
     fontFamily: "sans",
+    numberStyle: "plain",
   },
   {
     key: "bold",
@@ -196,6 +197,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     accent: "#0f172a",
     fontFamily: "serif",
     pageBorder: "thin",
+    numberStyle: "outlineBox",
     dividers: true,
   },
   {
@@ -205,6 +207,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     accent: "#7c2d12",
     fontFamily: "serif",
     pageBorder: "double",
+    numberStyle: "underline",
     logoSize: "large",
   },
   {
@@ -213,6 +216,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     feature: "Editöryal sözel başlık ve rahat okuma aralığı",
     accent: "#9a3412",
     fontFamily: "serif",
+    numberStyle: "paren",
     dividers: true,
   },
   {
@@ -220,6 +224,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     label: "LGS Tipi",
     feature: "Merkezi sınav ders bandı ve kitapçık üst şeridi",
     accent: "#1f2937",
+    numberStyle: "circle",
   },
   {
     key: "tyt",
@@ -233,7 +238,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     label: "Kısa Sınav (Quiz)",
     feature: "Kompakt kurdele başlık ve daire numaralar",
     accent: "#0e7490",
-    numberStyle: "circle",
+    numberStyle: "pill",
   },
   {
     key: "olympiad",
@@ -241,7 +246,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     feature: "Seçme sınav çift çizgili prestijli başlık",
     accent: "#b45309",
     pageBorder: "thin",
-    numberStyle: "box",
+    numberStyle: "outlineCircle",
   },
   {
     key: "stem",
@@ -249,6 +254,7 @@ const templateStyleDefs: TemplateStyleDef[] = [
     feature: "Sol vurgu şeritli teknik başlık",
     accent: "#126b57",
     fontFamily: "firaSans",
+    numberStyle: "ribbon",
     dividers: true,
   },
   {
@@ -264,12 +270,14 @@ const templateStyleDefs: TemplateStyleDef[] = [
     label: "Fasikül",
     feature: "Konu odaklı fasikül başlık kartı",
     accent: "#7c3aed",
+    numberStyle: "outlineCircle",
   },
   {
     key: "minimal",
     label: "Sade / Minimal",
     feature: "Dikkat dağıtmayan sade ve temiz başlık",
     accent: "#126b57",
+    numberStyle: "underline",
     showSchoolHeader: false,
   },
   {
@@ -466,9 +474,9 @@ const loadCustom = (userId?: string): TemplateItem[] => {
       : JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]")
     return Array.isArray(parsed)
       ? parsed.map((item: TemplateItem | StoredCustomTemplate) => ({
-          ...item,
-          design: { ...baseDesign, ...item.design },
-        }))
+        ...item,
+        design: { ...baseDesign, ...item.design },
+      }))
       : []
   } catch {
     return []
@@ -801,18 +809,16 @@ export default function TemplatesPage({
                     </div>
                     <div className="tile-actions">
                       <button
-                        className={`button ${
-                          active ? "button-secondary" : "button-primary"
-                        }`}
+                        className={`button ${active ? "button-secondary" : "button-primary"
+                          }`}
                         type="button"
                         onClick={() => onUse(item.design, item.name)}
                       >
                         {active ? "Editörde aç" : "Kullan"}
                       </button>
                       <button
-                        className={`button button-secondary tile-icon ${
-                          isFav ? "is-favorite" : ""
-                        }`}
+                        className={`button button-secondary tile-icon ${isFav ? "is-favorite" : ""
+                          }`}
                         type="button"
                         aria-label={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
                         title={isFav ? "Favorilerden çıkar" : "Favorilere ekle"}
