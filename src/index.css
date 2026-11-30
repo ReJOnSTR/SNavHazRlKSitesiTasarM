@@ -13101,3 +13101,59 @@ body {
   align-items: center;
   gap: 8px;
 }
+
+/* List formatting in MathInput & MathText */
+.math-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: #dce2de;
+  flex: none;
+}
+
+.math-tool-roman {
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.math-list {
+  margin: 4px 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.math-list.is-bullet {
+  padding-left: 14px;
+  list-style: disc;
+}
+
+.math-list.is-bullet li {
+  display: list-item;
+}
+
+.math-list.is-ordered li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.math-list-marker {
+  font-weight: 700;
+  color: inherit;
+  min-width: 16px;
+}
+
+.math-list-prose {
+  display: block;
+  white-space: pre-line;
+}
+
+.text-block-body {
+  white-space: pre-line;
+  line-height: 1.55;
+}

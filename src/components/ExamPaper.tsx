@@ -86,11 +86,9 @@ export function ContentBlockView({ block }: { block: Question }) {
   return (
     <div className="text-block">
       {block.title && <h4>{block.title}</h4>}
-      {block.prompt.split("\n").map((paragraph, index) => (
-        <p key={index}>
-          <MathText text={paragraph} />
-        </p>
-      ))}
+      <div className="text-block-body">
+        <MathText text={block.prompt} />
+      </div>
     </div>
   )
 }

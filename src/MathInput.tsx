@@ -1,4 +1,4 @@
-import { Sigma } from "lucide-react"
+import { List, ListOrdered, Sigma } from "lucide-react"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 
 // Lightweight math & inline style notation: [a/b] fraction, x^2 / x^{10} superscript,
@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 export const mathPattern =
   /\{(#[0-9a-fA-F]{6})\|([^}]+)\}|\*\*([^*]+)\*\*|\[([^[\]/]+)\/([^[\]]+)\]|\^(\{[^}]*\}|[^\s{])|_(\{[^}]*\}|[^\s{_])|√\{([^}]*)\}/g
 
-export function MathText({ text }: { text: string }) {
+function MathInline({ text }: { text: string }) {
   const parts: ReactNode[] = []
   const strip = (value: string) => value.replace(/^\{|\}$/g, "")
   let last = 0
@@ -17,13 +17,13 @@ export function MathText({ text }: { text: string }) {
     if (match[1] !== undefined && match[2] !== undefined) {
       parts.push(
         <span key={index} style={{ color: match[1] }}>
-          <MathText text={match[2]} />
+          <MathInline text={match[2]} />
         </span>,
       )
     } else if (match[3] !== undefined) {
       parts.push(
         <strong key={index}>
-          <MathText text={match[3]} />
+          <MathInline text={match[3]} />
         </strong>,
       )
     } else if (match[4] !== undefined) {
@@ -48,6 +48,122 @@ export function MathText({ text }: { text: string }) {
   }
   if (last < text.length) parts.push(text.slice(last))
   return <>{parts}</>
+}
+
+const BULLET_LINE_RE = /^\s*(?:•|-|\*)\s+(.+)$/
+const ORDERED_LINE_RE = /^\s*((?:\d+|I{1,3}|IV|V|VI{0,3}|[a-zçğıöşü])[.)])\s+(.+)$/
+
+export function MathText({ text }: { text: string }) {
+  if (!text.includes("\n")) {
+    const b = text.match(BULLET_LINE_RE)
+    if (b) {
+      return (
+        <ul className="math-list is-bullet">
+          <li>
+            <MathInline text={b[1]} />
+          </li>
+        </ul>
+      )
+    }
+    const o = text.match(ORDERED_LINE_RE)
+    if (o) {
+      return (
+        <ol className="math-list is-ordered">
+          <li>
+            <span className="math-list-marker">{o[1]}</span>
+            <span>
+              <MathInline text={o[2]} />
+            </span>
+          </li>
+        </ol>
+      )
+    }
+    return <MathInline text={text} />
+  }
+
+  const lines = text.split("\n")
+  const hasAnyListLine = lines.some(
+    (l) => BULLET_LINE_RE.test(l) || ORDERED_LINE_RE.test(l),
+  )
+  if (!hasAnyListLine) {
+    return <MathInline text={text} />
+  }
+
+  const nodes: ReactNode[] = []
+  let i = 0
+  while (i < lines.length) {
+    const bulletMatch = lines[i].match(BULLET_LINE_RE)
+    if (bulletMatch) {
+      const items: string[] = [bulletMatch[1]]
+      let j = i + 1
+      while (j < lines.length) {
+        const m = lines[j].match(BULLET_LINE_RE)
+        if (!m) break
+        items.push(m[1])
+        j += 1
+      }
+      nodes.push(
+        <ul className="math-list is-bullet" key={`ul-${i}`}>
+          {items.map((item, idx) => (
+            <li key={idx}>
+              <MathInline text={item} />
+            </li>
+          ))}
+        </ul>,
+      )
+      i = j
+      continue
+    }
+
+    const orderedMatch = lines[i].match(ORDERED_LINE_RE)
+    if (orderedMatch) {
+      const items: { marker: string; body: string }[] = [
+        { marker: orderedMatch[1], body: orderedMatch[2] },
+      ]
+      let j = i + 1
+      while (j < lines.length) {
+        const m = lines[j].match(ORDERED_LINE_RE)
+        if (!m) break
+        items.push({ marker: m[1], body: m[2] })
+        j += 1
+      }
+      nodes.push(
+        <ol className="math-list is-ordered" key={`ol-${i}`}>
+          {items.map((item, idx) => (
+            <li key={idx}>
+              <span className="math-list-marker">{item.marker}</span>
+              <span>
+                <MathInline text={item.body} />
+              </span>
+            </li>
+          ))}
+        </ol>,
+      )
+      i = j
+      continue
+    }
+
+    const plainLines: string[] = [lines[i]]
+    let j = i + 1
+    while (
+      j < lines.length &&
+      !BULLET_LINE_RE.test(lines[j]) &&
+      !ORDERED_LINE_RE.test(lines[j])
+    ) {
+      plainLines.push(lines[j])
+      j += 1
+    }
+    const plainText = plainLines.join("\n")
+    if (plainText.length > 0) {
+      nodes.push(
+        <span className="math-list-prose" key={`p-${i}`}>
+          <MathInline text={plainText} />
+        </span>,
+      )
+    }
+    i = j
+  }
+  return <>{nodes}</>
 }
 
 type Item = {
@@ -255,22 +371,113 @@ export default function MathInput({
     }
   }
 
+  const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+
+  const applyListPrefix = (kind: "bullet" | "number" | "roman") => {
+    if (!multiline) return
+    const field = fieldRef.current
+    const start = field?.selectionStart ?? value.length
+    const end = field?.selectionEnd ?? value.length
+    const lineStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1
+    const nextNl = value.indexOf("\n", end)
+    const lineEnd = nextNl === -1 ? value.length : nextNl
+
+    const selectedSlice = value.slice(lineStart, lineEnd)
+    const rawLines = selectedSlice.split("\n")
+    const prefixStripRe =
+      /^\s*(?:•|-|\*|(?:\d+|I{1,3}|IV|V|VI{0,3}|[a-zçğıöşü])[.)])\s*/
+    const allAlreadyKind = rawLines.every((l) => {
+      if (kind === "bullet") return /^\s*(?:•|-|\*)\s+/.test(l)
+      if (kind === "number") return /^\s*\d+[.)]\s+/.test(l)
+      return /^\s*(?:I{1,3}|IV|V|VI{0,3})[.)]\s+/.test(l)
+    })
+
+    const nextLines = rawLines.map((l, idx) => {
+      const stripped = l.replace(prefixStripRe, "")
+      if (allAlreadyKind) return stripped
+      if (kind === "bullet") return `• ${stripped}`
+      if (kind === "number") return `${idx + 1}. ${stripped}`
+      const roman = ROMAN_NUMERALS[idx] ?? String(idx + 1)
+      return `${roman}. ${stripped}`
+    })
+
+    const replaced = nextLines.join("\n")
+    const next = value.slice(0, lineStart) + replaced + value.slice(lineEnd)
+    onChange(next)
+    setCaret(lineStart + replaced.length)
+  }
+
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (!menu) return
-    if (event.key === "Escape") {
-      event.preventDefault()
-      setMenu(null)
+    if (menu) {
+      if (event.key === "Escape") {
+        event.preventDefault()
+        setMenu(null)
+        return
+      }
+      if (!items.length) return
+      const columns = 1
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault()
+        const step = (event.key === "ArrowDown" ? 1 : -1) * columns
+        setMenu({ ...menu, active: (menu.active + step + items.length) % items.length })
+      } else if (event.key === "Enter" || event.key === "Tab") {
+        event.preventDefault()
+        apply(items[menu.active] ?? items[0])
+      }
       return
     }
-    if (!items.length) return
-    const columns = 1
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault()
-      const step = (event.key === "ArrowDown" ? 1 : -1) * columns
-      setMenu({ ...menu, active: (menu.active + step + items.length) % items.length })
-    } else if (event.key === "Enter" || event.key === "Tab") {
-      event.preventDefault()
-      apply(items[menu.active] ?? items[0])
+
+    if (multiline && event.key === "Enter" && !event.shiftKey) {
+      const field = fieldRef.current
+      const pos = field?.selectionStart ?? value.length
+      const endPos = field?.selectionEnd ?? pos
+      if (pos !== endPos) return
+      const lineStart = value.lastIndexOf("\n", Math.max(0, pos - 1)) + 1
+      const currentLine = value.slice(lineStart, pos)
+
+      const bulletM = currentLine.match(/^(\s*)(•|-|\*)\s(.*)$/)
+      const numM = currentLine.match(/^(\s*)(\d+)([.)])\s(.*)$/)
+      const romanM = currentLine.match(/^(\s*)(I{1,3}|IV|V|VI{0,3})([.)])\s(.*)$/)
+
+      if (bulletM) {
+        event.preventDefault()
+        if (!bulletM[3].trim()) {
+          const next = value.slice(0, lineStart) + value.slice(pos)
+          onChange(next)
+          setCaret(lineStart)
+        } else {
+          const insert = `\n${bulletM[1]}${bulletM[2]} `
+          onChange(value.slice(0, pos) + insert + value.slice(pos))
+          setCaret(pos + insert.length)
+        }
+      } else if (numM) {
+        event.preventDefault()
+        if (!numM[4].trim()) {
+          const next = value.slice(0, lineStart) + value.slice(pos)
+          onChange(next)
+          setCaret(lineStart)
+        } else {
+          const insert = `\n${numM[1]}${Number(numM[2]) + 1}${numM[3]} `
+          onChange(value.slice(0, pos) + insert + value.slice(pos))
+          setCaret(pos + insert.length)
+        }
+      } else if (romanM) {
+        event.preventDefault()
+        if (!romanM[4].trim()) {
+          const next = value.slice(0, lineStart) + value.slice(pos)
+          onChange(next)
+          setCaret(lineStart)
+        } else {
+          const curIdx = ROMAN_NUMERALS.indexOf(romanM[2])
+          const nextRoman =
+            curIdx >= 0 && curIdx + 1 < ROMAN_NUMERALS.length
+              ? ROMAN_NUMERALS[curIdx + 1]
+              : String(ROMAN_NUMERALS.length + 1)
+          const insert = `\n${romanM[1]}${nextRoman}${romanM[3]} `
+          onChange(value.slice(0, pos) + insert + value.slice(pos))
+          setCaret(pos + insert.length)
+        }
+      }
     }
   }
 
@@ -385,6 +592,38 @@ export default function MathInput({
             <span>{item.preview}</span>
           </button>
         ))}
+        {multiline && (
+          <>
+            <span className="math-toolbar-sep" aria-hidden="true" />
+            <button
+              type="button"
+              className="math-tool"
+              title="Madde işaretli liste (•)"
+              aria-label="Madde işaretli liste"
+              onClick={() => applyListPrefix("bullet")}
+            >
+              <List size={13} />
+            </button>
+            <button
+              type="button"
+              className="math-tool"
+              title="Numaralı liste (1. 2. 3.)"
+              aria-label="Numaralı liste"
+              onClick={() => applyListPrefix("number")}
+            >
+              <ListOrdered size={13} />
+            </button>
+            <button
+              type="button"
+              className="math-tool math-tool-roman"
+              title="Romen öncül listesi (I. II. III.)"
+              aria-label="Romen öncül listesi"
+              onClick={() => applyListPrefix("roman")}
+            >
+              I·II
+            </button>
+          </>
+        )}
         <button
           type="button"
           className={`math-tool math-tool-more ${menu && !menu.fromSlash ? "active" : ""}`}
