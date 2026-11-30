@@ -1,16 +1,28 @@
 import { useState } from "react"
 import {
   AlertTriangle,
+  CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Download,
+  ExternalLink,
   KeyRound,
+  LoaderCircle,
   Mail,
   Menu,
   Moon,
+  RefreshCw,
   Sun,
   Trash2,
   UserCheck,
 } from "lucide-react"
+import {
+  CURRENT_APP_VERSION,
+  checkForGitHubUpdate,
+  detectClientPlatform,
+  formatBytes,
+  type UpdateCheckResult,
+} from "../utils/githubUpdater"
 import { TopbarTitle, TopbarTools } from "./PageHeader"
 import {
   deleteUserAccount,
@@ -23,6 +35,8 @@ import {
 type SettingsPageProps = {
   user: UserAccount
   theme: "light" | "dark"
+  updateInfo?: UpdateCheckResult | null
+  onUpdateChecked?: (result: UpdateCheckResult) => void
   onToggleTheme: () => void
   onMenu: () => void
   onUserUpdated: (user: UserAccount) => void
@@ -44,6 +58,8 @@ function getUserInitials(name: string): string {
 export default function SettingsPage({
   user,
   theme,
+  updateInfo,
+  onUpdateChecked,
   onToggleTheme,
   onMenu,
   onUserUpdated,
@@ -51,6 +67,35 @@ export default function SettingsPage({
   onNotify,
 }: SettingsPageProps) {
   const [activeSection, setActiveSection] = useState<ActiveSection>(null)
+  const [checkingUpdate, setCheckingUpdate] = useState(false)
+  const [localUpdateInfo, setLocalUpdateInfo] =
+    useState<UpdateCheckResult | null>(updateInfo ?? null)
+
+  const resolvedUpdate = updateInfo ?? localUpdateInfo
+  const platformLabel =
+    detectClientPlatform() === "macos"
+      ? "macOS"
+      : detectClientPlatform() === "windows"
+        ? "Windows"
+        : "Web"
+
+  const handleCheckUpdate = async () => {
+    setCheckingUpdate(true)
+    try {
+      const result = await checkForGitHubUpdate(true)
+      setLocalUpdateInfo(result)
+      onUpdateChecked?.(result)
+      if (result.status === "available") {
+        onNotify(`Yeni sürüm bulundu: v${result.latestVersion}`)
+      } else if (result.status === "up-to-date") {
+        onNotify("Uygulama güncel")
+      } else {
+        onNotify("Güncelleme kontrolü başarısız oldu")
+      }
+    } finally {
+      setCheckingUpdate(false)
+    }
+  }
 
   const [name, setName] = useState(user.name)
   const [branch, setBranch] = useState(user.branch)
@@ -556,6 +601,136 @@ export default function SettingsPage({
                       </button>
                     </div>
                   </form>
+                )}
+              </div>
+            </div>
+          </section>
+
+          <section className="settings-group">
+            <h2 className="settings-group-title">Uygulama &amp; Güncellemeler</h2>
+            <div className="settings-list">
+              <div className="settings-list-item">
+                <div className="settings-row">
+                  <div className="settings-row-left">
+                    <span className="settings-row-icon">
+                      <RefreshCw
+                        size={17}
+                        className={checkingUpdate ? "spin" : ""}
+                      />
+                    </span>
+                    <div>
+                      <h3>
+                        Sınav Atölyesi{" "}
+                        <span className="settings-version-pill">
+                          v{CURRENT_APP_VERSION}
+                        </span>
+                      </h3>
+                      <p>
+                        {resolvedUpdate?.status === "available"
+                          ? `Yeni sürüm hazır: v${resolvedUpdate.latestVersion}`
+                          : resolvedUpdate?.status === "up-to-date"
+                            ? `En güncel sürümü kullanıyorsunuz (${platformLabel})`
+                            : resolvedUpdate?.status === "error"
+                              ? resolvedUpdate.errorMessage ||
+                                "GitHub bağlantısı kurulamadı"
+                              : "GitHub Releases üzerinden yeni sürümleri denetle"}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="settings-row-right">
+                    <button
+                      className="button button-secondary settings-row-btn"
+                      type="button"
+                      disabled={checkingUpdate}
+                      onClick={() => void handleCheckUpdate()}
+                    >
+                      {checkingUpdate ? (
+                        <LoaderCircle className="spin" size={14} />
+                      ) : (
+                        <RefreshCw size={14} />
+                      )}
+                      {checkingUpdate
+                        ? "Denetleniyor…"
+                        : "Güncellemeleri denetle"}
+                    </button>
+                  </div>
+                </div>
+
+                {resolvedUpdate?.status === "available" && (
+                  <div className="settings-panel settings-update-panel">
+                    <div className="settings-update-head">
+                      <div>
+                        <strong>{resolvedUpdate.releaseName}</strong>
+                        {resolvedUpdate.publishedAt && (
+                          <small>
+                            {new Intl.DateTimeFormat("tr-TR", {
+                              day: "numeric",
+                              month: "long",
+                              year: "numeric",
+                            }).format(new Date(resolvedUpdate.publishedAt))}
+                          </small>
+                        )}
+                      </div>
+                      <span className="settings-update-badge">Yeni Sürüm</span>
+                    </div>
+                    {resolvedUpdate.releaseNotes && (
+                      <pre className="settings-update-notes">
+                        {resolvedUpdate.releaseNotes}
+                      </pre>
+                    )}
+                    <div className="settings-update-actions">
+                      <a
+                        className="button button-primary"
+                        href={resolvedUpdate.downloadUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Download size={14} />
+                        {resolvedUpdate.downloadName
+                          ? `${platformLabel} için indir (${formatBytes(resolvedUpdate.downloadSizeBytes) || resolvedUpdate.downloadName})`
+                          : "Güncellemeyi İndir"}
+                      </a>
+                      <a
+                        className="button button-secondary"
+                        href={resolvedUpdate.htmlUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <ExternalLink size={14} />
+                        GitHub Sürüm Sayfası
+                      </a>
+                    </div>
+                    {resolvedUpdate.assets.length > 1 && (
+                      <div className="settings-update-assets">
+                        <span>Tüm platform dosyaları:</span>
+                        <div className="settings-update-asset-list">
+                          {resolvedUpdate.assets.map((asset) => (
+                            <a
+                              key={asset.name}
+                              href={asset.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                            >
+                              {asset.name}
+                              {asset.size > 0
+                                ? ` (${formatBytes(asset.size)})`
+                                : ""}
+                            </a>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {resolvedUpdate?.status === "up-to-date" && (
+                  <div className="settings-panel settings-update-ok">
+                    <CheckCircle2 size={15} />
+                    <span>
+                      Sınav Atölyesi v{resolvedUpdate.currentVersion} en güncel
+                      sürümdür.
+                    </span>
+                  </div>
                 )}
               </div>
             </div>

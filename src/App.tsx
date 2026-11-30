@@ -97,6 +97,14 @@ import {
   sanitizeFileName,
   shuffleBookletQuestions,
 } from "./utils/examUtils"
+import {
+  checkForGitHubUpdate,
+  detectClientPlatform,
+  dismissUpdateVersion,
+  formatBytes,
+  isVersionDismissed,
+  type UpdateCheckResult,
+} from "./utils/githubUpdater"
 
 function AppLogo() {
   return (
@@ -179,6 +187,23 @@ export default function App() {
       syncToExactNativeSqlite()
     }
   }, [user])
+
+  useEffect(() => {
+    let active = true
+    void checkForGitHubUpdate(false).then((result) => {
+      if (!active) return
+      setUpdateInfo(result)
+      if (
+        result.status === "available" &&
+        !isVersionDismissed(result.latestVersion)
+      ) {
+        setUpdateModalOpen(true)
+      }
+    })
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     if (!user) return
@@ -344,6 +369,8 @@ export default function App() {
   const [pdfError, setPdfError] = useState("")
   const [pdfExporting, setPdfExporting] = useState(false)
   const [pdfProgress, setPdfProgress] = useState("")
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null)
+  const [updateModalOpen, setUpdateModalOpen] = useState(false)
   const closeModalRef = useRef<HTMLButtonElement>(null)
 
   const notify = useCallback((message: string) => setToast(message), [])
@@ -1050,6 +1077,18 @@ export default function App() {
             )}
             <span>Menüyü daralt</span>
           </button>
+          {updateInfo?.status === "available" && (
+            <button
+              className="sidebar-update-pill"
+              type="button"
+              onClick={() => setUpdateModalOpen(true)}
+            >
+              <Download size={14} />
+              {!sidebarCollapsed && (
+                <span>Yeni sürüm: v{updateInfo.latestVersion}</span>
+              )}
+            </button>
+          )}
           <div className="profile-wrap" ref={profileMenuRef}>
             {profileMenuOpen && (
               <div className="profile-menu" role="menu">
@@ -1181,6 +1220,8 @@ export default function App() {
           <SettingsPage
             user={user}
             theme={theme}
+            updateInfo={updateInfo}
+            onUpdateChecked={setUpdateInfo}
             onToggleTheme={() => setTheme(theme === "dark" ? "light" : "dark")}
             onMenu={() => setMobileSidebarOpen(true)}
             onUserUpdated={(updated) => setUser(updated)}
@@ -1834,6 +1875,85 @@ export default function App() {
             onDuplicate={() => undefined}
             onDelete={() => undefined}
           />
+        </div>
+      )}
+
+      {updateModalOpen && updateInfo?.status === "available" && (
+        <div
+          className="modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Yeni güncelleme mevcut"
+          onClick={() => setUpdateModalOpen(false)}
+        >
+          <div
+            className="modal-card update-modal"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="modal-header">
+              <div>
+                <span className="settings-update-badge">Yeni Güncelleme</span>
+                <h2>
+                  Sınav Atölyesi v{updateInfo.latestVersion} yayınlandı
+                </h2>
+                <p>
+                  Mevcut sürüm: v{updateInfo.currentVersion} · GitHub Releases
+                </p>
+              </div>
+              <button
+                className="icon-button"
+                type="button"
+                aria-label="Kapat"
+                onClick={() => setUpdateModalOpen(false)}
+              >
+                <X size={18} />
+              </button>
+            </div>
+            {updateInfo.releaseNotes && (
+              <pre className="settings-update-notes">
+                {updateInfo.releaseNotes}
+              </pre>
+            )}
+            <div className="update-modal-actions">
+              <button
+                className="button button-ghost"
+                type="button"
+                onClick={() => {
+                  dismissUpdateVersion(updateInfo.latestVersion)
+                  setUpdateModalOpen(false)
+                }}
+              >
+                Bu sürümü atla
+              </button>
+              <div className="update-modal-right">
+                <button
+                  className="button button-secondary"
+                  type="button"
+                  onClick={() => setUpdateModalOpen(false)}
+                >
+                  Sonra hatırlat
+                </button>
+                <a
+                  className="button button-primary"
+                  href={updateInfo.downloadUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setUpdateModalOpen(false)}
+                >
+                  <Download size={15} />
+                  {updateInfo.downloadName
+                    ? `${
+                        detectClientPlatform() === "macos"
+                          ? "macOS"
+                          : detectClientPlatform() === "windows"
+                            ? "Windows"
+                            : "Web"
+                      } için indir (${formatBytes(updateInfo.downloadSizeBytes) || updateInfo.downloadName})`
+                    : "GitHub'dan İndir"}
+                </a>
+              </div>
+            </div>
+          </div>
         </div>
       )}
 

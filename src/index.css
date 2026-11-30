@@ -13157,3 +13157,152 @@ body {
   white-space: pre-line;
   line-height: 1.55;
 }
+
+/* GitHub Release Updater */
+.sidebar-update-pill {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 7px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent-dark, var(--accent));
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sidebar-update-pill:hover {
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.settings-version-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  margin-left: 6px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.settings-update-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-update-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-update-head small {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.settings-update-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.settings-update-notes {
+  margin: 0;
+  padding: 10px 12px;
+  max-height: 180px;
+  overflow: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.settings-update-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-update-assets {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.settings-update-asset-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.settings-update-asset-list a {
+  color: var(--accent);
+  text-decoration: underline;
+  font-weight: 500;
+}
+
+.settings-update-ok {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #059669;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.update-modal {
+  width: min(520px, 92vw);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.update-modal .modal-header h2 {
+  margin: 6px 0 2px;
+  font-size: 17px;
+}
+
+.update-modal .modal-header p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.update-modal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.update-modal-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
